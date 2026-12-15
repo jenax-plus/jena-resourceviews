@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<artifactId>jena-resourceviews-jpa</artifactId>
+	<name>Jena Resource Views - JPA (deprecated)</name>
+	<packaging>jar</packaging>
+
+	<parent>
+		<groupId>org.aksw.jena.resourceviews</groupId>
+		<artifactId>jena-resourceviews-parent</artifactId>
+		<version>0.9.0-SNAPSHOT</version>
+	</parent>
+
+	<!-- Legacy reprogen artifacts are superseded by this project's own modules (identical FQCNs);
+	     they leak in transitively via several jenax dependencies and must be excluded on every edge
+	     so this build is the single provider. -->
+	<dependencies>
+
+		<!-- Self Dependencies -->
+		<dependency>
+			<groupId>org.aksw.jenax</groupId>
+			<artifactId>jenax-arq-connection-core</artifactId>
+			<exclusions>
+				<exclusion>
+					<groupId>org.aksw.jenax</groupId>
+					<artifactId>jenax-reprogen-core</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>org.aksw.jenax</groupId>
+					<artifactId>jenax-reprogen-shared</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>org.aksw.jenax</groupId>
+					<artifactId>jenax-annotations-reprogen</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+
+		<dependency>
+			<groupId>org.aksw.jenax</groupId>
+			<artifactId>jenax-arq-datashapes</artifactId>
+			<exclusions>
+				<exclusion>
+					<groupId>org.aksw.jenax</groupId>
+					<artifactId>jenax-reprogen-core</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>org.aksw.jenax</groupId>
+					<artifactId>jenax-reprogen-shared</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>org.aksw.jenax</groupId>
+					<artifactId>jenax-annotations-reprogen</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+
+		<dependency>
+			<groupId>org.aksw.jenax</groupId>
+			<artifactId>jenax-rx-dataaccess</artifactId>
+			<exclusions>
+				<exclusion>
+					<groupId>org.aksw.jenax</groupId>
+					<artifactId>jenax-reprogen-core</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>org.aksw.jenax</groupId>
+					<artifactId>jenax-reprogen-shared</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>org.aksw.jenax</groupId>
+					<artifactId>jenax-annotations-reprogen</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+
+		<dependency>
+			<groupId>org.aksw.jena.resourceviews</groupId>
+			<artifactId>jena-resourceviews-annotations</artifactId>
+		</dependency>
+
+		<!-- Replaces the transitive legacy jenax-reprogen-core (excluded below on the jenax
+		     edges): runtime plugins like JenaPluginDatasetQuads load
+		     org.aksw.jenax.reprogen.core.JenaPluginUtils via Jena's subsystem mechanism. -->
+		<dependency>
+			<groupId>org.aksw.jena.resourceviews</groupId>
+			<artifactId>jena-resourceviews-core</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.aksw.jena.resourceviews</groupId>
+			<artifactId>jena-resourceviews-shared</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.aksw.commons</groupId>
+			<artifactId>aksw-commons-beans</artifactId>
+		</dependency>
+
+
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-core</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-beans</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-expression</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-context</artifactId>
+		</dependency>
+
+
+
+		<!-- Used for RDFDatatypeCalendar -->
+		<dependency>
+			<groupId>org.aksw.jenax</groupId>
+			<artifactId>jenax-arq-plugins-bundle</artifactId>
+			<scope>test</scope>
+			<exclusions>
+				<exclusion>
+					<groupId>org.aksw.jenax</groupId>
+					<artifactId>jenax-reprogen-core</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>org.aksw.jenax</groupId>
+					<artifactId>jenax-reprogen-shared</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>org.aksw.jenax</groupId>
+					<artifactId>jenax-annotations-reprogen</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+
+
+		<dependency>
+			<groupId>org.aksw.jenax</groupId>
+			<artifactId>jenax-arq-relations</artifactId>
+			<exclusions>
+				<exclusion>
+					<groupId>org.aksw.jenax</groupId>
+					<artifactId>jenax-reprogen-core</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>org.aksw.jenax</groupId>
+					<artifactId>jenax-reprogen-shared</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>org.aksw.jenax</groupId>
+					<artifactId>jenax-annotations-reprogen</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+
+		<dependency>
+			<groupId>org.aksw.commons</groupId>
+			<artifactId>subgraph-isomorphism-index-jena</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.eclipse.persistence</groupId>
+			<artifactId>javax.persistence</artifactId>
+		</dependency>
+
+		<!-- Unit Testing -->
+
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>org.aksw.jenax</groupId>
+			<artifactId>jenax-resources-test-config</artifactId>
+			<scope>test</scope>
+			<exclusions>
+				<exclusion>
+					<groupId>org.aksw.jenax</groupId>
+					<artifactId>jenax-reprogen-core</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>org.aksw.jenax</groupId>
+					<artifactId>jenax-reprogen-shared</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>org.aksw.jenax</groupId>
+					<artifactId>jenax-annotations-reprogen</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+
+
+	</dependencies>
+</project>
