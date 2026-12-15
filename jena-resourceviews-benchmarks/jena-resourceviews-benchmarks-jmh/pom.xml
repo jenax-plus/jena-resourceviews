@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<artifactId>jena-resourceviews-benchmarks-jmh</artifactId>
+	<name>Jena Resource Views - Benchmarks JMH</name>
+	<packaging>jar</packaging>
+
+	<description>JMH-based benchmarks for Jena Resource Views.</description>
+
+	<parent>
+		<groupId>org.aksw.jena.resourceviews</groupId>
+		<artifactId>jena-resourceviews-benchmarks</artifactId>
+		<version>0.9.0-SNAPSHOT</version>
+	</parent>
+
+	<!-- Everything is test-scoped (jena-forks pattern): the benchmarks live in
+	     src/test/java, compiled with the JMH annotation processor; nothing here
+	     ships as a library artifact. -->
+	<dependencies>
+
+		<dependency>
+			<groupId>org.aksw.jena.resourceviews</groupId>
+			<artifactId>jena-resourceviews-core</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<!-- Unit Testing / JMH launcher -->
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>org.openjdk.jmh</groupId>
+			<artifactId>jmh-core</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>org.openjdk.jmh</groupId>
+			<artifactId>jmh-generator-annprocess</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<!-- Quieter benchmark logs -->
+		<dependency>
+			<groupId>org.apache.logging.log4j</groupId>
+			<artifactId>log4j-slf4j2-impl</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<configuration>
+					<!-- Run the JMH annotation processor explicitly (generates
+					     target/test-classes/META-INF/BenchmarkList) -->
+					<compilerArgs>
+						<arg>-proc:full</arg>
+					</compilerArgs>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<!-- Forward the skip gate into the forked test JVM, where the
+					     JUnit launcher's @EnabledIfSystemProperty reads it.
+					     Default comes from the aggregator (true); override with:
+					     mvn test -Dbenchmark.skip=false -->
+					<systemPropertyVariables>
+						<benchmark.skip>${benchmark.skip}</benchmark.skip>
+					</systemPropertyVariables>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+</project>

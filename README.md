@@ -17,6 +17,7 @@ over RDF resources and retain full access to the underlying model in both direct
 | `jena-resourceviews-core` | The dynamic proxy generator and Jena registration machinery (`JenaPluginUtils`) | `org.aksw.jenax.reprogen.*` |
 | `jena-resourceviews-shacl` | SHACL shape generation from annotated views | `org.aksw.jenax.reprogen.shacl` |
 | `jena-resourceviews-jpa` | **Deprecated.** The legacy Java-RDF mapper (SPARQL-backed JPA criteria queries) | `org.aksw.jena_sparql_api.mapper.*` (legacy) |
+| `jena-resourceviews-benchmarks` | JMH benchmark suite (aggregator for `jena-resourceviews-benchmarks-jmh`). Skipped in normal builds; opt in with `-Dbenchmark.skip=false`. See its README. | `org.aksw.jena.resourceviews.benchmark` (test-only) |
 
 > **Note on package names:** the extraction is a *coordinate-only* move — the Java packages keep
 > their original `org.aksw.jenax.*` names on purpose. Published jenax artifacts (e.g.

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<artifactId>jena-resourceviews-benchmarks</artifactId>
+	<name>Jena Resource Views - Benchmarks</name>
+	<packaging>pom</packaging>
+
+	<description>Benchmark suite for Jena Resource Views.</description>
+
+	<parent>
+		<groupId>org.aksw.jena.resourceviews</groupId>
+		<artifactId>jena-resourceviews-parent</artifactId>
+		<version>0.9.0-SNAPSHOT</version>
+	</parent>
+
+	<modules>
+		<module>jena-resourceviews-benchmarks-jmh</module>
+	</modules>
+
+	<properties>
+		<!--
+			Benchmarks do not run in normal builds. Opt in with:
+			    mvn test -Dbenchmark.skip=false
+			Read by the JUnit launcher tests via @EnabledIfSystemProperty.
+		-->
+		<benchmark.skip>true</benchmark.skip>
+	</properties>
+</project>

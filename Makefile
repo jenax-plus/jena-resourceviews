@@ -6,7 +6,7 @@ MS = mvn -DskipTests -Dmaven.javadoc.skip=true -Dskip
 MCIS = $(MS) clean install
 MCCS = $(MS) clean compile
 
-.PHONY: help build install test
+.PHONY: help build install test benchmark
 
 .ONESHELL:
 help:   ## Show these help instructions
@@ -20,3 +20,6 @@ install: ## Install all modules to the local repository (skip tests)
 
 test: ## Run full build including tests
 	mvn clean install $(POM) $(ARGS)
+
+benchmark: ## Run the JMH benchmarks (opt-in; skipped in normal builds)
+	mvn test -Dbenchmark.skip=false -pl jena-resourceviews-benchmarks/jena-resourceviews-benchmarks-jmh $(ARGS)
