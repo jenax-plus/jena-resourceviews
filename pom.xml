@@ -45,7 +45,13 @@
 		<module>jena-resourceviews-collections</module>
 		<module>jena-resourceviews-core</module>
 		<module>jena-resourceviews-shacl</module>
+		<!--
+			jena-resourceviews-jpa: DISABLED (deprecated legacy module). The code stays in the
+			repo for reference/reactivation, but it is not built: it depends on six published
+			jenax artifacts and blocks the project's jenax independence. Reactivate by removing
+			this comment once its dependencies are addressed or it is retired.
 		<module>jena-resourceviews-jpa</module>
+		-->
 		<module>jena-resourceviews-benchmarks</module>
 	</modules>
 
@@ -53,8 +59,6 @@
 		<!-- Apache Jena. Tracks the version the extracted code was built against;
 		     bump to a released version once available. -->
 		<jena.version>6.4.0-SNAPSHOT</jena.version>
-		<!-- jenax artifacts this project builds on (arq-collections, arq-utils, prefixes...) -->
-		<jenax.version>6.4.0-1-SNAPSHOT</jenax.version>
 
 		<aksw-commons.version>0.9.13</aksw-commons.version>
 		<spring.version>6.2.19</spring.version>
@@ -76,18 +80,6 @@
 	</properties>
 
 	<repositories>
-		<!-- AKSW snapshots (jenax SNAPSHOT artifacts) -->
-		<repository>
-			<id>maven.aksw.snapshots</id>
-			<name>AKSW Snapshot Repository</name>
-			<url>https://maven.aksw.org/archiva/repository/snapshots</url>
-			<releases>
-				<enabled>false</enabled>
-			</releases>
-			<snapshots>
-				<enabled>true</enabled>
-			</snapshots>
-		</repository>
 		<!-- Repo for latest jena snapshots -->
 		<repository>
 			<id>apache-repo-snapshots</id>
@@ -134,13 +126,12 @@
 				<scope>import</scope>
 			</dependency>
 
-			<!-- jenax artifacts (arq-collections, arq-utils, resources-prefixes, ...) -->
+			<!-- The apache-jena-libs BOM only manages the *extra* libs (ontapi, rdfpatch, ...);
+			     core artifacts like jena-arq need explicit management here. -->
 			<dependency>
-				<groupId>org.aksw.jenax</groupId>
-				<artifactId>jenax-bom</artifactId>
-				<version>${jenax.version}</version>
-				<type>pom</type>
-				<scope>import</scope>
+				<groupId>org.apache.jena</groupId>
+				<artifactId>jena-arq</artifactId>
+				<version>${jena.version}</version>
 			</dependency>
 
 			<!-- aksw-commons (beans, subgraph-isomorphism-index-jena, ...) -->
@@ -182,6 +173,13 @@
 				<artifactId>jmh-generator-annprocess</artifactId>
 				<version>${jmh.version}</version>
 				<scope>test</scope>
+			</dependency>
+
+			<!-- TopBraid SHACL (jena-resourceviews-shacl; version as managed via jenax-bom before) -->
+			<dependency>
+				<groupId>org.topbraid</groupId>
+				<artifactId>shacl</artifactId>
+				<version>1.5.0</version>
 			</dependency>
 
 			<dependency>

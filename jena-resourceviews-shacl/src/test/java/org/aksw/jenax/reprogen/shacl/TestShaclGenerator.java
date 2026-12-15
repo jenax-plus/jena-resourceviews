@@ -6,9 +6,9 @@ import java.util.Set;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
-import org.aksw.jena_sparql_api.schema.NodeSchemaFromNodeShape;
-import org.aksw.jena_sparql_api.schema.PropertySchemaFromPropertyShape;
-import org.aksw.jena_sparql_api.schema.SHAnnotatedClass;
+import org.aksw.jena.resourceviews.shacl.schema.NodeSchemaFromNodeShape;
+import org.aksw.jena.resourceviews.shacl.schema.PropertySchemaFromPropertyShape;
+import org.aksw.jena.resourceviews.shacl.schema.SHAnnotatedClass;
 import org.aksw.jenax.annotation.reprogen.Iri;
 import org.aksw.jenax.annotation.reprogen.IriType;
 import org.aksw.jenax.annotation.reprogen.ResourceView;

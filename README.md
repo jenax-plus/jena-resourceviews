@@ -13,17 +13,27 @@ over RDF resources and retain full access to the underlying model in both direct
 | Module | Description | Java packages |
 |---|---|---|
 | `jena-resourceviews-annotations` | The mapping annotations (`@Iri`, `@IriNs`, `@Namespace`, `@RdfType`, `@ResourceView`, ...) — pure, dependency-free | `org.aksw.jenax.annotation.reprogen` |
-| `jena-resourceviews-shared` | Shared utilities (annotation handling, prefixes) | `org.aksw.jenax.reprogen.shared` |
+| `jena-resourceviews-shared` | Shared utilities: annotation handling plus the Jena ARQ helpers (`Vars`, `NodeTransformLib2`, `PrefixMappingTrie`, `DefaultPrefixes`, ...) | `org.aksw.jenax.reprogen.shared`, `org.aksw.jena.resourceviews.util` |
+| `jena-resourceviews-collections` | RDF-backed collection & map views (List/Set/Map over a model) + the type decider. Extracted from jenax's `arq-collections`. | `org.aksw.jena.resourceviews.collections.*` |
 | `jena-resourceviews-core` | The dynamic proxy generator and Jena registration machinery (`JenaPluginUtils`) | `org.aksw.jenax.reprogen.*` |
-| `jena-resourceviews-shacl` | SHACL shape generation from annotated views | `org.aksw.jenax.reprogen.shacl` |
-| `jena-resourceviews-jpa` | **Deprecated.** The legacy Java-RDF mapper (SPARQL-backed JPA criteria queries) | `org.aksw.jena_sparql_api.mapper.*` (legacy) |
+| `jena-resourceviews-shacl` | SHACL shape generation from annotated views (incl. the schema view interfaces, extracted from jenax's `datashapes`) | `org.aksw.jenax.reprogen.shacl`, `org.aksw.jena.resourceviews.shacl.schema` |
+| `jena-resourceviews-jpa` | **Disabled & deprecated.** The legacy Java-RDF mapper — code kept in the repo but out of the reactor (see Provenance). | `org.aksw.jena_sparql_api.mapper.*` (legacy) |
 | `jena-resourceviews-benchmarks` | JMH benchmark suite (aggregator for `jena-resourceviews-benchmarks-jmh`). Skipped in normal builds; opt in with `-Dbenchmark.skip=false`. See its README. | `org.aksw.jena.resourceviews.benchmark` (test-only) |
 
-> **Note on package names:** the extraction is a *coordinate-only* move — the Java packages keep
-> their original `org.aksw.jenax.*` names on purpose. Published jenax artifacts (e.g.
-> `jenax-arq-collections`' `TypeDeciderImpl`) look up these annotation classes **by class identity**
-> at runtime, so renaming them would silently break type registration against the published jars.
-> Any package rename must be a coordinated change across the whole ecosystem.
+> **Note on package names:** the extracted code keeps its original `org.aksw.jenax.*` /
+> `org.aksw.jena_sparql_api.*` packages where published jenax artifacts interact with it at runtime —
+> e.g. `jenax-arq-collections`' `TypeDeciderImpl` looks up the annotation classes **by class identity**,
+> so renaming them would silently break type registration against the published jars. Code *extracted*
+> from jenax and renamed into this project (collections, ARQ helpers, SHACL schema interfaces) uses the
+> new `org.aksw.jena.resourceviews.*` namespace — nothing external resolves those by name, and renamed
+> FQCNs avoid shipping duplicate classes next to published jenax jars.
+
+## Jenax independence
+
+The active modules build against **Apache Jena + aksw-commons only** — no `org.aksw.jenax` dependency
+anywhere in the reactor (poms included), verified via `dependency:tree`. The jenax.version pins, the
+jenax-bom import and all legacy-artifact exclusions have been removed. The exception is the disabled
+`jena-resourceviews-jpa`, whose pom still references jenax (it is not built).
 
 ## Maven
 
@@ -37,6 +47,7 @@ over RDF resources and retain full access to the underlying model in both direct
 
 ## Quick Start
 
+```java
 import org.aksw.jenax.annotation.reprogen.Iri;
 import org.aksw.jenax.annotation.reprogen.IriNs;
 import org.aksw.jenax.annotation.reprogen.Namespace;
@@ -67,29 +78,39 @@ collection views, step-by-step setup, Jena lifecycle plugins).
 
 ## Provenance
 
-Extracted from [jenax](https://github.com/Scaseco/jenax) (`jenax-reprogen-parent` and
-`jenax-annotations-reprogen`, "Reprogen" = *Resource Proxy Generator*) into an independent
-project. The move is coordinate-only: new `groupId`/`artifactId`s, Java packages intentionally
-unchanged (they are a runtime ABI shared with published jenax artifacts — see the note above).
+Extracted from [jenax](https://github.com/Scaseco/jenax) ("Reprogen" = *Resource Proxy Generator*)
+into an independent project, in two waves:
+
+1. **Coordinate-only extraction** of `jenax-reprogen-parent` (shared/core/shacl/jpa) and
+   `jenax-annotations-reprogen`: new `groupId`/`artifactId`s, sources byte-identical.
+2. **Jenax independence**: the remaining jenax couplings were removed —
+   * `jena-resourceviews-collections` ← jenax's `jenax-arq-collections` (49 classes + tests),
+     renamed to `org.aksw.jena.resourceviews.collections.*`; this also closes the annotation-identity
+     coupling: the extracted `TypeDeciderImpl` resolves `@RdfType` from *this project's* annotations.
+   * The Jena-only ARQ helpers core needed (`Vars`, `NodeTransformLib2`, `SimpleImplementation`,
+     `ImplementationLazy`, `PrefixMappingTrie`, `SetFromGraph`, `DefaultPrefixes` + prefix resources)
+     moved into `jena-resourceviews-shared` under `org.aksw.jena.resourceviews.util`.
+   * The SHACL schema view interfaces (← jenax's `jenax-arq-datashapes`) were copied into the shacl
+     module, trimmed of their one unused heavy edge (`getGenericPatterns()`/`TripleFilter`) with two
+     trivial `TripleUtils` calls inlined; TopBraid SHACL is now a direct dependency.
 
 Details worth knowing:
 
-* The legacy reprogen artifacts (`jenax-reprogen-core/-shared`, `jenax-annotations-reprogen`) can
-  still arrive transitively via published jenax dependencies. All module poms exclude them on every
-  jenax edge so **this project is the single provider** of those classes — identical FQCNs, but two
-  jars shipping them would invite divergence.
-* `jena-resourceviews-jpa` declares an explicit dependency on `jena-resourceviews-core` because
-  Jena subsystem plugins from jenax (e.g. `JenaPluginDatasetQuads`) load
-  `org.aksw.jenax.reprogen.core.JenaPluginUtils` at startup; the legacy setup got that class
-  transitively, which is now made explicit.
-* The build pins `jena.version=6.4.0-SNAPSHOT` / `jenax.version=6.4.0-1-SNAPSHOT`, matching what
-  the extracted code was built against in jenax; bump these once released versions exist.
+* `jena-resourceviews-jpa` is **disabled** (commented out of the reactor) but kept on disk: it is
+  deprecated and its 85 import sites span six published jenax artifacts (fragment algebra, relations
+  parser, SPARQL query parser, data-access framework). Reactivating it means re-adding its module
+  entry *and* restoring a version source for those artifacts.
+* The build pins `jena.version=6.4.0-SNAPSHOT`, matching what the extracted code was built against;
+  bump once released versions exist. Note that the `apache-jena-libs` BOM only manages Jena's *extra*
+  libs — core artifacts like `jena-arq` are version-managed explicitly in the root pom.
 
-## Phase 2 (planned, not yet done)
+## Phase 2 (jenax side, planned, not yet done)
 
-Remove `jenax-reprogen-parent` and `jenax-annotations-parent` from the jenax reactor and switch
-its ~18 consumer modules to the new coordinates. Old artifacts remain published on Maven Central
-for existing external consumers.
+Remove `jenax-reprogen-parent` and `jenax-annotations-parent` from the jenax reactor and switch its
+~18 consumer modules to the new coordinates. Old artifacts remain published on Maven Central for
+existing external consumers. Note that jenax's own `arq-collections`/`datashapes` depend on the
+annotation classes at compile time — they would need to consume this project's annotations artifact
+or keep a forked copy.
 
 ## License
 
