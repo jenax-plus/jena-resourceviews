@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<artifactId>jena-resourceviews-collections</artifactId>
+	<name>Jena Resource Views - Collections</name>
+	<packaging>jar</packaging>
+
+	<description>RDF-backed collection and map views (List/Set/Map over an RDF model), including the type decider used by the resource view proxy mechanism. Extracted from jenax-arq-collections; classes renamed to org.aksw.jena.resourceviews.collections.*.</description>
+
+	<parent>
+		<groupId>org.aksw.jena.resourceviews</groupId>
+		<artifactId>jena-resourceviews-parent</artifactId>
+		<version>0.9.0-SNAPSHOT</version>
+	</parent>
+
+	<dependencies>
+
+		<!-- Self Dependencies -->
+		<dependency>
+			<groupId>org.aksw.jena.resourceviews</groupId>
+			<artifactId>jena-resourceviews-annotations</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.aksw.jena.resourceviews</groupId>
+			<artifactId>jena-resourceviews-shared</artifactId>
+		</dependency>
+
+		<!-- Apache Jena -->
+		<dependency>
+			<groupId>org.apache.jena</groupId>
+			<artifactId>jena-arq</artifactId>
+		</dependency>
+
+		<!-- aksw-commons (collections, serializable lambdas, utils) -->
+		<dependency>
+			<groupId>org.aksw.commons</groupId>
+			<artifactId>aksw-commons-collections</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.aksw.commons</groupId>
+			<artifactId>aksw-commons-lambdas-serializable</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.aksw.commons</groupId>
+			<artifactId>aksw-commons-utils</artifactId>
+		</dependency>
+
+		<!-- Third party -->
+		<dependency>
+			<groupId>com.google.guava</groupId>
+			<artifactId>guava</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>commons-validator</groupId>
+			<artifactId>commons-validator</artifactId>
+		</dependency>
+
+		<!-- Unit Testing -->
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+</project>

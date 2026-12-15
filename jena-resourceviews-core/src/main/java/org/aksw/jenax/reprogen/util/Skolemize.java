@@ -9,8 +9,8 @@ import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
 import org.aksw.commons.util.string.StringUtils;
-import org.aksw.jenax.arq.util.node.NodeTransformLib2;
-import org.aksw.jenax.arq.util.var.Vars;
+import org.aksw.jena.resourceviews.util.NodeTransformLib2;
+import org.aksw.jena.resourceviews.util.Vars;
 import org.aksw.jenax.reprogen.core.MapperProxyUtils;
 import org.aksw.jenax.reprogen.hashid.HashIdCxt;
 import org.apache.jena.graph.Graph;

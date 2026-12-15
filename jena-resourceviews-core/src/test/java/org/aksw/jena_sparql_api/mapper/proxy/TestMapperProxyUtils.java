@@ -11,8 +11,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-import org.aksw.jena_sparql_api.rdf.collections.NodeMappers;
-import org.aksw.jena_sparql_api.rdf.collections.ResourceUtils;
+import org.aksw.jena.resourceviews.collections.model.NodeMappers;
+import org.aksw.jena.resourceviews.collections.model.ResourceUtils;
 import org.aksw.jenax.annotation.reprogen.Inverse;
 import org.aksw.jenax.annotation.reprogen.Iri;
 import org.aksw.jenax.annotation.reprogen.IriType;

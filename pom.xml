@@ -42,6 +42,7 @@
 	<modules>
 		<module>jena-resourceviews-annotations</module>
 		<module>jena-resourceviews-shared</module>
+		<module>jena-resourceviews-collections</module>
 		<module>jena-resourceviews-core</module>
 		<module>jena-resourceviews-shacl</module>
 		<module>jena-resourceviews-jpa</module>
@@ -111,6 +112,11 @@
 			<dependency>
 				<groupId>org.aksw.jena.resourceviews</groupId>
 				<artifactId>jena-resourceviews-shared</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.aksw.jena.resourceviews</groupId>
+				<artifactId>jena-resourceviews-collections</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 			<dependency>

@@ -8,11 +8,12 @@ import java.util.Set;
 
 import org.aksw.commons.collections.ConvertingCollection;
 import org.aksw.commons.collections.sets.SetFromCollection;
-import org.aksw.jena_sparql_api.rdf.collections.ConverterFromRDFNodeMapper;
-import org.aksw.jena_sparql_api.rdf.collections.RDFNodeMapper;
-import org.aksw.jena_sparql_api.rdf.collections.RDFNodeMappers;
-import org.aksw.jena_sparql_api.rdf.collections.ResourceUtils;
-import org.aksw.jena_sparql_api.rdf.collections.SetFromPropertyValues;
+import org.aksw.jena.resourceviews.collections.model.ConverterFromRDFNodeMapper;
+import org.aksw.jena.resourceviews.collections.model.RDFNodeMapper;
+import org.aksw.jena.resourceviews.collections.model.RDFNodeMappers;
+import org.aksw.jena.resourceviews.collections.model.ResourceUtils;
+import org.aksw.jena.resourceviews.collections.model.SetFromPropertyValues;
+import org.aksw.jena.resourceviews.collections.proxy.TypeDecider;
 import org.aksw.jenax.annotation.reprogen.IriNs;
 import org.aksw.jenax.annotation.reprogen.PolymorphicOnly;
 import org.aksw.jenax.annotation.reprogen.RdfType;

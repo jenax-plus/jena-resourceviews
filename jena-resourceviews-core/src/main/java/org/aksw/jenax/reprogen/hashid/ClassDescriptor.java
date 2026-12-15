@@ -15,7 +15,7 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
-import org.aksw.jena_sparql_api.rdf.collections.ResourceUtils;
+import org.aksw.jena.resourceviews.collections.model.ResourceUtils;
 import org.aksw.jenax.reprogen.core.JenaPluginUtils;
 import org.aksw.jenax.reprogen.core.MapperProxyUtils;
 import org.apache.jena.rdf.model.Property;
