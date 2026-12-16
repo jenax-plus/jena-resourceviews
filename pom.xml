@@ -60,7 +60,7 @@
 	<properties>
 		<!-- Apache Jena. Tracks the version the extracted code was built against;
 		     bump to a released version once available. -->
-		<jena.version>6.4.0-SNAPSHOT</jena.version>
+		<jena.version>6.4.0</jena.version>
 
 		<aksw-commons.version>0.9.13</aksw-commons.version>
 		<spring.version>6.2.19</spring.version>
