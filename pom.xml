@@ -53,6 +53,8 @@
 		<module>jena-resourceviews-jpa</module>
 		-->
 		<module>jena-resourceviews-benchmarks</module>
+		<!-- Bill of Materials for consumers (published flattened, self-contained) -->
+		<module>jena-resourceviews-bom</module>
 	</modules>
 
 	<properties>
@@ -71,6 +73,7 @@
 
 		<maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
 		<maven-surefire-plugin.version>3.6.0</maven-surefire-plugin.version>
+		<flatten-maven-plugin.version>1.10.1</flatten-maven-plugin.version>
 
 		<!-- Project Settings -->
 		<maven.compiler.release>21</maven.compiler.release>
@@ -117,21 +120,14 @@
 				<version>${project.version}</version>
 			</dependency>
 
-			<!-- Apache Jena -->
+			<!-- Apache Jena. jena-bom is the true BOM: it manages every core artifact
+			     (incl. jena-arq) directly, so no per-artifact overrides are needed here. -->
 			<dependency>
 				<groupId>org.apache.jena</groupId>
-				<artifactId>apache-jena-libs</artifactId>
+				<artifactId>jena-bom</artifactId>
 				<version>${jena.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
-			</dependency>
-
-			<!-- The apache-jena-libs BOM only manages the *extra* libs (ontapi, rdfpatch, ...);
-			     core artifacts like jena-arq need explicit management here. -->
-			<dependency>
-				<groupId>org.apache.jena</groupId>
-				<artifactId>jena-arq</artifactId>
-				<version>${jena.version}</version>
 			</dependency>
 
 			<!-- aksw-commons (beans, subgraph-isomorphism-index-jena, ...) -->
@@ -238,6 +234,12 @@
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-surefire-plugin</artifactId>
 					<version>${maven-surefire-plugin.version}</version>
+				</plugin>
+				<!-- Used by jena-resourceviews-bom to publish a self-contained pom -->
+				<plugin>
+					<groupId>org.codehaus.mojo</groupId>
+					<artifactId>flatten-maven-plugin</artifactId>
+					<version>${flatten-maven-plugin.version}</version>
 				</plugin>
 			</plugins>
 		</pluginManagement>
