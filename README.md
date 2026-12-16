@@ -166,6 +166,66 @@ FQCNs, not from adapter classes. A `jenax`-namespace compat artifact (old FQCNs 
 project) only becomes relevant if an external consumer surfaces that references the renamed
 collections classes — decide at that point, once old artifacts are off consumer classpaths.
 
+## Release process
+
+Releases follow gitflow branching (`com.amashchenko.maven.plugin:gitflow-maven-plugin`, production
+branch `main`, tags prefixed with `v`) and publish to Maven Central through the Sonatype Central
+Portal (the `release` profile: GPG signing + central-publishing). SNAPSHOT builds need no profile —
+they deploy to the AKSW Archiva snapshot repository. The flow below was verified end-to-end on a
+scratch clone before being documented here.
+
+**Prerequisites**
+
+- Clean working tree, up to date on `develop` (the gitflow goals refuse dirty trees and cut the
+  release branch *from develop*, not from wherever you happen to be)
+- No `-SNAPSHOT` dependencies in the reactor (`allowSnapshots=false` is the default; override with
+  `-DallowSnapshots=true` if ever needed)
+- `~/.m2/settings.xml`: a `<server>` with id `central` (Central Portal credentials); the GPG key
+  named by `gpg.keyname` (default `AKSW`) must be usable from gpg-agent
+
+**Steps** (run from the repository root)
+
+1. *Start the release:*
+   ```console
+   mvn gitflow:release-start
+   ```
+   Creates `release/X.Y.Z` from `develop`, strips `-SNAPSHOT` from all versions, commits. It prompts
+   for the release version; add `-B -DreleaseVersion=X.Y.Z` to run it non-interactively (batch mode
+   also suppresses the plugin's other prompts).
+2. *Publish while on the release branch* — its version has no `-SNAPSHOT`, which is what routes the
+   upload to Central instead of Archiva:
+   ```console
+   mvn clean deploy -Prelease
+   ```
+   GPG-signs every artifact and uploads sources, javadoc and jars via the Central Portal plugin.
+3. *Finish:*
+   ```console
+   mvn gitflow:release-finish
+   ```
+   Runs a final internal clean build as a safety gate, then merges into `main` (`--no-ff`), creates
+   tag `vX.Y.Z`, back-merges the tag into `develop`, bumps `develop` to the next development version
+   (**patch** by default — pass `-DdevelopmentVersion=X.Y.(Z+1)-SNAPSHOT` for a different bump) and
+   deletes the release branch.
+4. *Push:* the plugin does **not** push by default (`pushRemote=false`). Push `main`, `develop` and
+   the tag yourself:
+   ```console
+   git push origin main develop --tags
+   ```
+   If GitHub branch protection blocks direct pushes to `main`/`develop`, a maintainer with bypass
+   rights must do this step (or the rules adjusted for release merges).
+
+**Notes**
+
+- Before starting any release, run `make release-dryrun` (`mvn clean verify -Prelease`): full tests +
+  sources/javadoc jar attachment + GPG signing, uploading nothing. It is the exact pipeline Central
+  will require, minus the upload.
+- Snapshot deploys are profile-free: `make deploy-snapshots` publishes `X.Y.Z-SNAPSHOT` to
+  `https://maven.aksw.org/archiva/repository/snapshots`.
+- The first Central upload of these coordinates requires the namespace (`org.aksw.jena.resourceviews`)
+  to be registered and validated in the Sonatype Central Portal; later releases go through normally.
+- Ordering dependency for downstream repos: a `jenax` release that consumes published resourceviews
+  artifacts needs a non-SNAPSHOT version here first, because Central rejects SNAPSHOT dependencies.
+
 ## License
 
 Apache License 2.0

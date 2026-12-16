@@ -75,6 +75,15 @@
 		<maven-surefire-plugin.version>3.6.0</maven-surefire-plugin.version>
 		<flatten-maven-plugin.version>1.10.1</flatten-maven-plugin.version>
 
+		<!-- Release infrastructure (mirrors jena-valuesservice / jenax conventions) -->
+		<maven-source-plugin.version>3.4.0</maven-source-plugin.version>
+		<maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
+		<gitflow-maven-plugin.version>1.21.0</gitflow-maven-plugin.version>
+		<maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
+		<central-publishing-maven-plugin.version>0.11.0</central-publishing-maven-plugin.version>
+		<!-- GPG key identity used for release signing; its passphrase server entry must exist in ~/.m2/settings.xml -->
+		<gpg.keyname>AKSW</gpg.keyname>
+
 		<!-- Project Settings -->
 		<maven.compiler.release>21</maven.compiler.release>
 		<file.encoding>UTF-8</file.encoding>
@@ -83,6 +92,19 @@
 	</properties>
 
 	<repositories>
+		<!-- AKSW snapshot repository (Archiva): target of plain `mvn deploy` for -SNAPSHOT versions.
+		     Also lets CI and other machines resolve our published snapshots. -->
+		<repository>
+			<id>maven.aksw.snapshots</id>
+			<name>AKSW Snapshot Repository</name>
+			<url>https://maven.aksw.org/archiva/repository/snapshots</url>
+			<releases>
+				<enabled>false</enabled>
+			</releases>
+			<snapshots>
+				<enabled>true</enabled>
+			</snapshots>
+		</repository>
 		<!-- Repo for latest jena snapshots -->
 		<repository>
 			<id>apache-repo-snapshots</id>
@@ -95,6 +117,18 @@
 			</snapshots>
 		</repository>
 	</repositories>
+
+	<distributionManagement>
+		<!-- Snapshots deploy here with a plain `mvn deploy`. Releases do NOT go through
+		     distributionManagement: `mvn clean deploy -Prelease` GPG-signs and publishes to
+		     Maven Central via the Sonatype Central Portal (central-publishing-maven-plugin).
+		     Same layout as jenax / jena-valuesservice. -->
+		<snapshotRepository>
+			<id>maven.aksw.snapshots</id>
+			<name>AKSW Snapshot Repository</name>
+			<url>https://maven.aksw.org/archiva/repository/snapshots</url>
+		</snapshotRepository>
+	</distributionManagement>
 
 	<dependencyManagement>
 		<dependencies>
@@ -243,5 +277,107 @@
 				</plugin>
 			</plugins>
 		</pluginManagement>
+		<plugins>
+			<!-- Sources + javadoc jars: required by Maven Central, attached for every module. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-source-plugin</artifactId>
+				<version>${maven-source-plugin.version}</version>
+				<executions>
+					<execution>
+						<id>attach-sources</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>jar-no-fork</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-javadoc-plugin</artifactId>
+				<version>${maven-javadoc-plugin.version}</version>
+				<configuration>
+					<!-- Our javadoc prose contains RDF annotation examples (@Iri, @MappedBy, ...)
+					     that JDK doclint misparses as unknown block tags. Doc content stays valid;
+					     only the strict lint pass is silenced so full -javadoc.jar artifacts build. -->
+					<doclint>none</doclint>
+					<failOnError>false</failOnError>
+				</configuration>
+				<executions>
+					<execution>
+						<id>attach-javadocs</id>
+						<goals>
+							<goal>jar</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<!-- Branch/release workflow: `mvn gitflow:release-start` / `gitflow:release-finish`.
+			     No lifecycle executions bound - inert for normal builds. Production branch is
+			     `main` (this repo's default; jenax/valuesservice use the plugin's `master` default). -->
+			<plugin>
+				<groupId>com.amashchenko.maven.plugin</groupId>
+				<artifactId>gitflow-maven-plugin</artifactId>
+				<version>${gitflow-maven-plugin.version}</version>
+				<configuration>
+					<gitFlowConfig>
+						<versionTagPrefix>v</versionTagPrefix>
+						<productionBranch>main</productionBranch>
+					</gitFlowConfig>
+				</configuration>
+			</plugin>
+		</plugins>
 	</build>
+
+	<profiles>
+		<!-- Release profile: GPG signing + publishing to Maven Central (Sonatype Central Portal).
+		     Activate explicitly (`mvn clean deploy -Prelease`) or implicitly via the maven-release
+		     `performRelease` property. Requires in ~/.m2/settings.xml: a `<server>` with id
+		     `central` (Central Portal credentials) and the GPG passphrase entry for key ${gpg.keyname}.
+		     Mirrors the jenax / jena-valuesservice release profiles. -->
+		<profile>
+			<id>release</id>
+			<activation>
+				<property>
+					<name>performRelease</name>
+					<value>true</value>
+				</property>
+			</activation>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-gpg-plugin</artifactId>
+						<version>${maven-gpg-plugin.version}</version>
+						<executions>
+							<execution>
+								<id>sign-artifacts</id>
+								<phase>verify</phase>
+								<goals>
+									<goal>sign</goal>
+								</goals>
+								<configuration>
+									<keyname>${gpg.keyname}</keyname>
+									<passphraseServerId>${gpg.keyname}</passphraseServerId>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+					<!-- The "nexus" release publisher: replaces nexus-staging/OSSRH with Sonatype's
+ Central Portal. `extensions=true` makes it handle deployment of non-SNAPSHOT versions; a plain
+					     `mvn deploy` of -SNAPSHOTs still goes to the Archiva snapshotRepository above. -->
+					<plugin>
+						<groupId>org.sonatype.central</groupId>
+						<artifactId>central-publishing-maven-plugin</artifactId>
+						<version>${central-publishing-maven-plugin.version}</version>
+						<extensions>true</extensions>
+						<configuration>
+							<publishingServerId>central</publishingServerId>
+						</configuration>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 </project>
