@@ -120,21 +120,14 @@
 				<version>${project.version}</version>
 			</dependency>
 
-			<!-- Apache Jena -->
+			<!-- Apache Jena. jena-bom is the true BOM: it manages every core artifact
+			     (incl. jena-arq) directly, so no per-artifact overrides are needed here. -->
 			<dependency>
 				<groupId>org.apache.jena</groupId>
-				<artifactId>apache-jena-libs</artifactId>
+				<artifactId>jena-bom</artifactId>
 				<version>${jena.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
-			</dependency>
-
-			<!-- The apache-jena-libs BOM only manages the *extra* libs (ontapi, rdfpatch, ...);
-			     core artifacts like jena-arq need explicit management here. -->
-			<dependency>
-				<groupId>org.apache.jena</groupId>
-				<artifactId>jena-arq</artifactId>
-				<version>${jena.version}</version>
 			</dependency>
 
 			<!-- aksw-commons (beans, subgraph-isomorphism-index-jena, ...) -->

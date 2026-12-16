@@ -131,8 +131,8 @@ Details worth knowing:
   parser, SPARQL query parser, data-access framework). Reactivating it means re-adding its module
   entry *and* restoring a version source for those artifacts.
 * The build pins `jena.version=6.4.0-SNAPSHOT`, matching what the extracted code was built against;
-  bump once released versions exist. Note that the `apache-jena-libs` BOM only manages Jena's *extra*
-  libs — core artifacts like `jena-arq` are version-managed explicitly in the root pom.
+  bump once released versions exist. The root pom imports Apache's `jena-bom` — the true BOM, which
+  manages every core artifact (including `jena-arq`) directly, so no per-artifact overrides are needed.
 
 ## Phase 2 (jenax side, planned, not yet done)
 
