@@ -46,10 +46,12 @@
 		<module>jena-resourceviews-core</module>
 		<module>jena-resourceviews-shacl</module>
 		<!--
-			jena-resourceviews-jpa: DISABLED (deprecated legacy module). The code stays in the
-			repo for reference/reactivation, but it is not built: it depends on six published
-			jenax artifacts and blocks the project's jenax independence. Reactivate by removing
-			this comment once its dependencies are addressed or it is retired.
+			jena-resourceviews-jpa: DISABLED (deprecated legacy module, kept for the transition).
+			The code stays in the repo for reference/reactivation, but it is not built: it depends
+			on six published jenax artifacts and blocks the project's jenax independence. Its root-
+			pom version management was pruned along with this exclusion (spring-framework-bom
+			import, javax.persistence pin), and its own pom declares no inline versions — so
+			reactivation requires addressing its dependencies first, or retiring it.
 		<module>jena-resourceviews-jpa</module>
 		-->
 		<module>jena-resourceviews-benchmarks</module>
@@ -63,11 +65,10 @@
 		<jena.version>6.4.0</jena.version>
 
 		<aksw-commons.version>0.9.13</aksw-commons.version>
-		<spring.version>6.2.19</spring.version>
 		<junit.version>6.1.3</junit.version>
 		<jmh.version>1.37</jmh.version>
+		<!-- slf4j kept: shared declares slf4j-api directly (log4j alignment comes via aksw-commons-bom) -->
 		<slf4j.version>2.1.0-alpha1</slf4j.version>
-		<log4j.version>2.26.1</log4j.version>
 		<!-- Pinned to match the versions this code was built and tested against in jenax -->
 		<guava.version>31.1-jre</guava.version>
 
@@ -173,15 +174,6 @@
 				<scope>import</scope>
 			</dependency>
 
-			<!-- Spring (jena-resourceviews-jpa) -->
-			<dependency>
-				<groupId>org.springframework</groupId>
-				<artifactId>spring-framework-bom</artifactId>
-				<version>${spring.version}</version>
-				<type>pom</type>
-				<scope>import</scope>
-			</dependency>
-
 			<!-- JUnit -->
 			<dependency>
 				<groupId>org.junit</groupId>
@@ -220,14 +212,6 @@
 				<scope>import</scope>
 			</dependency>
 
-			<dependency>
-				<groupId>org.apache.logging.log4j</groupId>
-				<artifactId>log4j-bom</artifactId>
-				<version>${log4j.version}</version>
-				<type>pom</type>
-				<scope>import</scope>
-			</dependency>
-
 			<!-- Pinned versions carried over from jenax-parent -->
 			<dependency>
 				<groupId>com.google.guava</groupId>
@@ -243,11 +227,6 @@
 				<groupId>cglib</groupId>
 				<artifactId>cglib-nodep</artifactId>
 				<version>3.3.0</version>
-			</dependency>
-			<dependency>
-				<groupId>org.eclipse.persistence</groupId>
-				<artifactId>javax.persistence</artifactId>
-				<version>2.2.0</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
