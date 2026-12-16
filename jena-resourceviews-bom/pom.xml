@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>org.aksw.jena.resourceviews</groupId>
+		<artifactId>jena-resourceviews-parent</artifactId>
+		<version>0.9.0-SNAPSHOT</version>
+		<relativePath>../pom.xml</relativePath>
+	</parent>
+
+	<artifactId>jena-resourceviews-bom</artifactId>
+	<packaging>pom</packaging>
+
+	<name>Jena Resource Views - BOM</name>
+	<description>Bill of Materials: version alignment for the jena-resourceviews artifacts. Import it in dependencyManagement to consume this project without repeating versions.</description>
+
+	<!--
+	  The published pom is flattened (flatten-maven-plugin, mode "bom", following the
+	  jena-forks/jena-bom pattern): self-contained, no parent reference, so consumers can
+	  import it without resolving anything else from this project.
+
+	  Only the library artifacts are managed here — deliberately NOT: jena-resourceviews-jpa
+	  (disabled/deprecated) and the benchmark modules. Third-party alignment is left to the
+	  consumer's own BOMs (e.g. Apache Jena's jena-bom).
+	-->
+
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.aksw.jena.resourceviews</groupId>
+				<artifactId>jena-resourceviews-annotations</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.aksw.jena.resourceviews</groupId>
+				<artifactId>jena-resourceviews-shared</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.aksw.jena.resourceviews</groupId>
+				<artifactId>jena-resourceviews-collections</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.aksw.jena.resourceviews</groupId>
+				<artifactId>jena-resourceviews-core</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.aksw.jena.resourceviews</groupId>
+				<artifactId>jena-resourceviews-shacl</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>flatten-maven-plugin</artifactId>
+				<configuration>
+					<flattenMode>bom</flattenMode>
+					<pomElements>
+						<properties>remove</properties>
+					</pomElements>
+				</configuration>
+				<executions>
+					<execution>
+						<id>flatten</id>
+						<phase>process-resources</phase>
+						<goals>
+							<goal>flatten</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>flatten.clean</id>
+						<phase>clean</phase>
+						<goals>
+							<goal>clean</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>
