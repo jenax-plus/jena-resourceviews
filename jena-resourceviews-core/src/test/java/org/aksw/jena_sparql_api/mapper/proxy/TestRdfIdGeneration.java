@@ -11,8 +11,10 @@ import org.aksw.jenax.reprogen.core.MapperProxyUtils;
 import org.apache.jena.rdf.model.Model;
 import org.apache.jena.rdf.model.ModelFactory;
 import org.apache.jena.rdf.model.Resource;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import com.google.common.hash.HashCode;
 import com.google.common.io.BaseEncoding;
 
 public class TestRdfIdGeneration {
@@ -57,26 +59,50 @@ public class TestRdfIdGeneration {
         Person bob = m.createResource().as(Person.class);
         bob.setFirstName("Bob").setLastName("Bob").setAge(20);
 
-        System.out.println("Ana: " + MapperProxyUtils.getHashId(ana).getHashId(ana));
-        System.out.println("Bob: " + MapperProxyUtils.getHashId(bob).getHashId(bob));
+        HashCode anaHash = MapperProxyUtils.getHashId(ana).getHashId(ana);
+        HashCode bobHash = MapperProxyUtils.getHashId(bob).getHashId(bob);
+
+//      System.out.println("Ana: " + MapperProxyUtils.getHashId(ana).getHashId(ana));
+//      System.out.println("Bob: " + MapperProxyUtils.getHashId(bob).getHashId(bob));
+
+        // Different values for the @HashId properties yield different hash ids
+        Assertions.assertNotEquals(anaHash, bobHash);
 
         bob.getSkills().add("Semantic Web");
 
         // Turn bob into ana
         bob.setFirstName("Ana").setLastName("Ana").setAge(20);
-        System.out.println("Bob as Ana: " + MapperProxyUtils.getHashId(bob).getHashId(bob));
+        HashCode bobAsAna = MapperProxyUtils.getHashId(bob).getHashId(bob);
+
+//      System.out.println("Bob as Ana: " + MapperProxyUtils.getHashId(bob).getHashId(bob));
+
+        // The hash id is computed from the @HashId properties only - skills do not participate,
+        // and the result depends purely on content (computed independently here)
+        Assertions.assertEquals(anaHash, bobAsAna);
 
 
         Department dep = m.createResource().as(Department.class);
-        System.out.println("dep: " + MapperProxyUtils.getHashId(dep).getHashId(dep));
+        HashCode depEmpty = MapperProxyUtils.getHashId(dep).getHashId(dep);
+
+//      System.out.println("dep: " + MapperProxyUtils.getHashId(dep).getHashId(dep));
 
         dep.getMembers().addAll(Arrays.asList(ana, bob));
-        System.out.println("dep: " + MapperProxyUtils.getHashId(dep).getHashId(dep));
+        HashCode depWithMembers = MapperProxyUtils.getHashId(dep).getHashId(dep);
+
+//      System.out.println("dep: " + MapperProxyUtils.getHashId(dep).getHashId(dep));
+
+        // Members contribute to the hash id of the department
+        Assertions.assertNotEquals(depEmpty, depWithMembers);
 
         dep.getMembers().clear();
-        System.out.println("dep: " + MapperProxyUtils.getHashId(dep).getHashId(dep));
+        HashCode depCleared = MapperProxyUtils.getHashId(dep).getHashId(dep);
 
-        System.out.println("Bob's RDF graph: " + bob);
+//      System.out.println("dep: " + MapperProxyUtils.getHashId(dep).getHashId(dep));
+
+        // Removing all members restores the initial state - hashing is content-based and deterministic
+        Assertions.assertEquals(depEmpty, depCleared);
+
+//      System.out.println("Bob's RDF graph: " + bob);
 
     }
 }

@@ -2,9 +2,12 @@ package org.aksw.jena_sparql_api.mapper.proxy;
 
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.aksw.commons.collections.ConvertingCollection;
 import org.aksw.commons.collections.sets.SetFromCollection;
@@ -146,15 +149,24 @@ public class TestDynamicRDFNodeViews {
 
         List<Integer> b = Lists.newArrayList(1, 1, 2, 2, 2, 3, 3, 3);
         Set<Integer> test = new SetFromCollection<>(b);
-        System.out.println(test + " " + test.size() + " " + b);
+
+        // The set view exposes the distinct elements of the backing list
+//      System.out.println(test + " " + test.size() + " " + b);
+        Assertions.assertEquals(3, test.size());
+        Assertions.assertTrue(test.containsAll(Arrays.asList(1, 2, 3)));
 
         test.remove(1);
-        System.out.println(test + " " + test.size() + " " + b);
+//      System.out.println(test + " " + test.size() + " " + b);
+        // Removing an element takes effect regardless of how often it occurs in the list
+        Assertions.assertFalse(test.contains(1));
+        Assertions.assertEquals(2, test.size());
 
         Iterator<Integer> it = test.iterator();
-        it.next();
+        Integer removedItem = it.next();
         it.remove();
-        System.out.println(test + " " + test.size() + " " + b);
+//      System.out.println(test + " " + test.size() + " " + b);
+        Assertions.assertFalse(test.contains(removedItem));
+        Assertions.assertEquals(1, test.size());
 
 
         JenaPluginUtils.registerResourceClasses(classes);
@@ -181,9 +193,54 @@ public class TestDynamicRDFNodeViews {
         Converter<RDFNode, ?> converter = new ConverterFromRDFNodeMapper<>(mapper);
         Collection<?> col = ConvertingCollection.createSafe(backend, converter);
 
-        for(Object o : col) {
-            System.out.println(o + " -> " + o.getClass());
+//      for(Object o : col) {
+//          System.out.println(o + " -> " + o.getClass());
+//      }
+
+        // The scalar Long mapper only accepts the integer literal - the double literal does not fit
+        // a long and, with polymorphicOnly, the resource views are not mapped to a scalar type
+        Assertions.assertEquals(1, col.size());
+        Object convertedValue = col.iterator().next();
+        Assertions.assertTrue(convertedValue instanceof Long);
+        Assertions.assertEquals(1L, ((Long)convertedValue).longValue());
+
+        // Strengthened check: a view mapper for the vessel hierarchy converts each resource into its
+        // most specific registered view - decided by the type decider from the rdf:type triples:
+        // x:mb1 -> Motorboat (not also Sailboat), x:sb1 -> Sailboat (not also Motorboat),
+        // x:sy1 -> SailingYacht (both, since it extends Motorboat and Sailboat)
+        // Note: restricted to resource nodes - mapping a literal through a Resource-based view mapper
+        // is undefined library behavior (Jena wraps literals into empty views).
+        RDFNodeMapper<?> viewMapper = RDFNodeMappers.from(Vessel.class, typeMapper, typeDecider, true, false);
+
+        List<RDFNode> resourceNodes = backend.stream()
+                .filter(RDFNode::isResource)
+                .collect(Collectors.toList());
+
+        Collection<?> vesselViews = ConvertingCollection.createSafe(resourceNodes, new ConverterFromRDFNodeMapper<>(viewMapper));
+
+//      for(Object o : vesselViews) {
+//          System.out.println(o + " -> " + o.getClass());
+//      }
+
+        Map<String, Object> viewsByUri = new HashMap<>();
+        for(Object o : vesselViews) {
+            String uri = ((Resource)o).getURI();
+            Assertions.assertNull(viewsByUri.put(uri, o), "Duplicate view for " + uri);
         }
+        Assertions.assertEquals(Set.of("x:mb1", "x:sb1", "x:sy1"), viewsByUri.keySet());
+
+        Object mbView = viewsByUri.get("x:mb1");
+        Assertions.assertTrue(mbView instanceof Motorboat);
+        Assertions.assertFalse(mbView instanceof Sailboat);
+
+        Object sbView = viewsByUri.get("x:sb1");
+        Assertions.assertTrue(sbView instanceof Sailboat);
+        Assertions.assertFalse(sbView instanceof Motorboat);
+
+        Object syView = viewsByUri.get("x:sy1");
+        Assertions.assertTrue(syView instanceof SailingYacht);
+        Assertions.assertTrue(syView instanceof Motorboat); // inherited view interfaces
+        Assertions.assertTrue(syView instanceof Sailboat);
     }
 
     @Test
@@ -224,18 +281,18 @@ public class TestDynamicRDFNodeViews {
         Assertions.assertEquals(5, port.getVessels(Vessel.class).size());
 
 
-        System.out.println("Vessels: " + port.getVessels(Vessel.class));
-        System.out.println("Motorboats: " + port.getVessels(Motorboat.class));
-        System.out.println("Sailboats: " + port.getVessels(Sailboat.class));
-        System.out.println("Sailing Yachts: " + port.getVessels(SailingYacht.class));
+//      System.out.println("Vessels: " + port.getVessels(Vessel.class));
+//      System.out.println("Motorboats: " + port.getVessels(Motorboat.class));
+//      System.out.println("Sailboats: " + port.getVessels(Sailboat.class));
+//      System.out.println("Sailing Yachts: " + port.getVessels(SailingYacht.class));
 
-        RDFDataMgr.write(System.out, port.getModel(), RDFFormat.TURTLE_PRETTY);
+//      RDFDataMgr.write(System.out, port.getModel(), RDFFormat.TURTLE_PRETTY);
 
 
         // Ensure that adding a superclass w.r.t. the TypeDecider type does not add a subsumed type
         {
             List<RDFNode> types = ResourceUtils.listPropertyValues(sy1.as(Motorboat.class), RDF.type).toList();
-            System.out.println("Sailying yacht types after viewing as super class: " + types);
+//          System.out.println("Sailying yacht types after viewing as super class: " + types);
             Assertions.assertEquals(1, types.size());
         }
 
@@ -243,13 +300,13 @@ public class TestDynamicRDFNodeViews {
         // Requesting a view with an unrelated type however adds that type
         {
             List<RDFNode> types = ResourceUtils.listPropertyValues(sy1.as(Car.class), RDF.type).toList();
-            System.out.println("Sailying yacht types after viewing as unrelated class: " + types);
+//          System.out.println("Sailying yacht types after viewing as unrelated class: " + types);
 
             Assertions.assertEquals(2, types.size());
         }
 
 
-        System.out.println("Biggest vessel: " + port.getBiggestVessel() + " " + SailingYacht.class.isAssignableFrom(port.getBiggestVessel().getClass()));
+//      System.out.println("Biggest vessel: " + port.getBiggestVessel() + " " + SailingYacht.class.isAssignableFrom(port.getBiggestVessel().getClass()));
 
 
         Port port2 = ModelFactory.createDefaultModel().createResource().as(Port.class);
@@ -259,7 +316,7 @@ public class TestDynamicRDFNodeViews {
         port2.setObject(2l);
         // ISSUE Jena's Node.getLiteralValue() may narrow the type (e.g. a Longs may be converter to Int)
         Assertions.assertEquals(2, port2.getObject());
-        System.out.println("Object is: " + port2.getObject());
+//      System.out.println("Object is: " + port2.getObject());
 
         // This only adds the sy1 resource to port2's model.
         // However, no triples are copied, hence sy1's type information is lost
@@ -271,8 +328,8 @@ public class TestDynamicRDFNodeViews {
         port2.setObject(sy1.inModel(port2.getModel()).as(SailingYacht.class));
         Assertions.assertTrue(port2.getObject() instanceof SailingYacht);
 
-        RDFDataMgr.write(System.out, port2.getModel(), RDFFormat.TURTLE_PRETTY);
-        System.out.println("Object is: " + port2.getObject());
+//      RDFDataMgr.write(System.out, port2.getModel(), RDFFormat.TURTLE_PRETTY);
+//      System.out.println("Object is: " + port2.getObject());
         Assertions.assertEquals(sy1, port2.getObject());
     }
 
