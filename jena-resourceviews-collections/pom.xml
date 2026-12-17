@@ -68,5 +68,13 @@
 			<artifactId>junit-jupiter</artifactId>
 			<scope>test</scope>
 		</dependency>
+
+		<!-- SLF4J provider for tests: without it the slf4j-api on the classpath falls back to a NOP
+		     logger ("No SLF4J providers were found"). Version managed via aksw-commons-bom (log4j-bom). -->
+		<dependency>
+			<groupId>org.apache.logging.log4j</groupId>
+			<artifactId>log4j-slf4j2-impl</artifactId>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 </project>
