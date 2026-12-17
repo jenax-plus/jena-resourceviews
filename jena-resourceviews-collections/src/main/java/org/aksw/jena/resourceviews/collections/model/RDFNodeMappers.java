@@ -8,14 +8,14 @@ public class RDFNodeMappers {
     /**
      * Convenience static function which just delegates to the ctor.
      *
-     * RDFNodeMapperImpl.from() is slightly nicer to use than new RDFNodeMapperImpl<>().
+     * RDFNodeMapperImpl.from() is slightly nicer to use than new RDFNodeMapperImpl&lt;&gt;().
      *
      *
      * @param <T>
      * @param viewBaseClass
      * @param typeMapper
      * @param typeDecider
-     * @param isViewAll
+     * @param polymorphicOnly
      * @param enableCanAsCheck
      * @return
      */

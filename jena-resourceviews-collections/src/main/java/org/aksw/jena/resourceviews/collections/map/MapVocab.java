@@ -4,7 +4,7 @@ import org.apache.jena.rdf.model.Property;
 import org.apache.jena.rdf.model.ResourceFactory;
 
 /**
- * Basic properties for realizing a Map<?, ?> in RDF.
+ * Basic properties for realizing a {@code Map<?, ?>} in RDF.
  * 
  * @author raven
  *

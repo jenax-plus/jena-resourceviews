@@ -21,12 +21,14 @@ public @interface ResourceView {
 	 * type in X.
 	 * 
 	 * Example:
+	 * <pre>{@code
 	 * interface A extends Resource { }
-	 * @ResourceView(A.class) interface B extends A { } 
-	 * 
+	 * @ResourceView(A.class) interface B extends A { }
+	 * }</pre>
+	 *
 	 * This will generate a proxy factory for B.class and associate it with A.
 	 * As a consequence,
-	 * 
+	 *
 	 * ModelFactory.createDefaultModel().createResource().as(A.class) will yield a proxy generated from B.
 	 * 
 	 * @return

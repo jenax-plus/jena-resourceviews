@@ -9,7 +9,7 @@ public interface RdfBackedCollection<T>
 {
     /**
      * A collection of the raw backing RDFNode objects.
-     * For example, a Collection<String> may be backed by an RDF resource with a property
+     * For example, a {@code Collection<String>} may be backed by an RDF resource with a property
      * that leads to a collection of IRIs or literals of type xsd:string.
      *
      * @return

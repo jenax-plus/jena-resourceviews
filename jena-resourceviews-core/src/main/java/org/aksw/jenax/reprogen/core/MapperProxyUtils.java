@@ -745,12 +745,11 @@ public class MapperProxyUtils {
 
 
     /**
-     * If the method qualifies as a getter, returns a factory function
-     * that for a given property yields another function that accesses this property for a
+     * Classifies a method as a scalar getter if it qualifies - no parameters and a non-Iterable
+     * return type - yielding its {@link MethodDescriptor}, otherwise null.
      *
-     * @param m
-     * @param typeMapper
-     * @return
+     * @param m the candidate accessor method
+     * @return descriptor for the scalar getter, or null if the method does not qualify
      */
     public static MethodDescriptor tryClassifyAsScalarGetter(
             Method m) {
@@ -968,12 +967,19 @@ public class MapperProxyUtils {
 
 
     /**
-     * If the method qualifies as a getter, returns a factory function
-     * that for a given property yields another function that accesses this property for a
+     * Legacy variant, no longer used by the proxy pipeline (see method name) - kept for reference.
      *
-     * @param m
-     * @param typeMapper
-     * @return
+     * For a getter, yields a function of (property, isFwd) -&gt; subject -&gt; value reading a scalar
+     * property from RDF: {@link org.apache.jena.rdf.model.RDFNode}-typed values are read as nodes,
+     * IRI types as URI strings (requires String type), everything else via the literal datatype the
+     * type mapper reports for the Java class, falling back to the primitive default value when absent.
+     *
+     * @param methodDescriptor descriptor of the candidate getter
+     * @param effectiveType the property's Java type to read
+     * @param isIriType whether the property carries an IRI (URI string) type
+     * @param typeMapper Jena datatype mapper, resolving the literal datatype for {@code effectiveType}
+     * @param typeDecider unused legacy parameter
+     * @return value accessor factory, or null if no strategy applies
      */
     public static BiFunction<Property, Boolean, Function<Resource, Object>> viewAsScalarGetterOldAndUnused(
             MethodDescriptor methodDescriptor,
@@ -1047,11 +1053,17 @@ public class MapperProxyUtils {
 
 
     /**
-     * Check whether the method is compatible with the signature
+     * Check whether the method is compatible with a collection view setter signature - i.e. a method
+     * whose return type accepts {@code Iterable<?>} items:
      *
+     * <pre>{@code
      * VoidOrSuperClassOfDeclaringClass myCandidateSetter(Iterable<?>)
+     * }</pre>
      *
-     * @return
+     * Not implemented yet - always returns false; currently also not invoked by the proxy pipeline.
+     *
+     * @param m the candidate method to check
+     * @return whether the method qualifies as a collection view setter; currently always false
      */
     public static boolean matchesCollectionViewSetter(Method m) {
         // Check whether this is a setter of a collection
@@ -1068,20 +1080,25 @@ public class MapperProxyUtils {
     /**
      * Check whether the method is compatible with the signature
      *
-     * Iterable myMethod(Class);
+     * <pre>{@code Iterable myMethod(Class); }</pre>
      *
      * This means the following conditions are satisfied:
      * <ul>
-     *   <li>The method's result is a super (or equal) class of the returnType argument</li>
+     *   <li>The method's result matches the expected return type - in the direction determined by
+     *       {@code expectSubClassOfIterable}</li>
      *   <li>There exists exactly one argument</li>
-     *   <li>The argument is a super (or equal) class of the given argType argument</li>
+     *   <li>The argument's type accepts the given item class ({@code expectedArgType})</li>
      * </ul>
      *
      *
-     * @param m
-     * @param iterableClass
-     * @param typeVariableBound
-     * @return
+     * @param m the candidate method to check
+     * @param expectedReturnType the expected return type of the collection view getter
+     * @param expectSubClassOfIterable if true, the method's actual return type must be equal to or a
+     *        subclass of {@code expectedReturnType}; if false, the relation is reversed - the actual
+     *        return type must be equal to or a superclass of it
+     * @param expectedArgType the expected item class; the method's single parameter type must be
+     *        equal to or a superclass of it
+     * @return whether the method matches the signature
      */
     public static boolean matchesDynamicCollectionViewGetter(Method m, Class<?> expectedReturnType, boolean expectSubClassOfIterable, Class<?> expectedArgType) {
         boolean result = false;
@@ -1140,7 +1157,9 @@ public class MapperProxyUtils {
     /**
      * Check if the method signature matches the pattern:
      *
+     * <pre>{@code
      * IterableClass<T extends SomeSubClassOfResource> IterableBaseClass[T] method(Class[T])
+     * }</pre>
      *
      * IterableClass: A candidate method must return a this class or a super class.
      * Example: If a method with a return type of Set.class is searched, then methods with return type Iterable and Collection
@@ -1149,10 +1168,13 @@ public class MapperProxyUtils {
      * Returns the itemType if the method is a match - null otherwise.
      *
      *
-     * @param m
-     * @param iterableClass
-     * @param typeVariableBound The
-     * @return
+     * @param m the candidate accessor method
+     * @param iterableClass expected supertype of the collection return value (e.g. {@code Iterable.class})
+     * @param expectSubClassOfIterable if true, the method's actual return type must be equal to or a
+     *        subclass of {@code iterableClass}; if false, the relation is reversed
+     * @param typeVariableBound required bound for the item type variable - the detected item class must
+     *        be equal to or a subclass of it; null imposes no restriction
+     * @return the detected item class, or null if the method does not match
      */
     public static Class<?> canActAsCollectionView(Method m, Class<?> iterableClass, boolean expectSubClassOfIterable, Class<?> typeVariableBound) {
         // Check if there is exactly one type variable
@@ -1413,9 +1435,15 @@ public class MapperProxyUtils {
     /**
      * Method level annotations are processed into property level ones.
      *
-     * @param clazz
-     * @param pm
-     * @return
+     * Creates the factory yielding view implementations for the given class, binding a resource node
+     * (and graph) to its proxy.
+     *
+     * @param clazz the Resource view class to generate the proxy implementation for
+     * @param basePm prefix mapping used to resolve prefixed IRIs in the annotations; shielded against
+     *        modification via PrefixMapping2
+     * @param typeDecider decides which Java classes a resource can be viewed with, based on its
+     *        description (e.g. its rdf:type)
+     * @return factory creating view instances for nodes of {@code clazz} in a given graph
      */
     public static <T extends Resource> BiFunction<Node, EnhGraph, T> createProxyFactory(
             Class<T> clazz,
@@ -2273,12 +2301,11 @@ public class MapperProxyUtils {
     /**
      * Computes the hash id for a given subclass of RDF node.
      *
+     * The visited resources and their assigned hash values are tracked in an in/out context, so that
+     * revisits (e.g. cycles) reuse already computed hashes.
      *
-     * @param <T>
-     * @param root
-     * @param viewClazz
-     * @param cxt In/out map of visited resources to assigned hash values
-     * @return
+     * @param root the resource whose hash id is to be computed
+     * @return context holding the computed hash ids for all visited resources
      */
     public static HashIdCxt getHashId(RDFNode root) {
         HashIdCxt cxt = new HashIdCxtImpl(Hashing.sha256(), MapperProxyUtils::getHashIdCore);

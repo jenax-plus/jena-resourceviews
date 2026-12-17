@@ -70,10 +70,10 @@
 		<!-- slf4j kept: shared declares slf4j-api directly (log4j alignment comes via aksw-commons-bom) -->
 		<slf4j.version>2.1.0-alpha1</slf4j.version>
 		<!-- Pinned to match the versions this code was built and tested against in jenax -->
-		<guava.version>31.1-jre</guava.version>
+		<guava.version>33.8.0-jre</guava.version>
 
 		<maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
-		<maven-surefire-plugin.version>3.6.0</maven-surefire-plugin.version>
+		<maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
 		<flatten-maven-plugin.version>1.10.1</flatten-maven-plugin.version>
 
 		<!-- Release infrastructure (mirrors jena-valuesservice / jenax conventions) -->
@@ -277,11 +277,28 @@
 				<artifactId>maven-javadoc-plugin</artifactId>
 				<version>${maven-javadoc-plugin.version}</version>
 				<configuration>
-					<!-- Our javadoc prose contains RDF annotation examples (@Iri, @MappedBy, ...)
-					     that JDK doclint misparses as unknown block tags. Doc content stays valid;
-					     only the strict lint pass is silenced so full -javadoc.jar artifacts build. -->
-					<doclint>none</doclint>
-					<failOnError>false</failOnError>
+					<!-- @implNote/@apiNote/@implSpec are not built into the standard doclet - OpenJDK itself
+					     registers them via equivalent -tag options (JEP draft 8068562), so we do the same. -->
+					<tags>
+						<tag>
+							<name>apiNote</name>
+							<placement>a</placement>
+							<head>API Note:</head>
+						</tag>
+						<tag>
+							<name>implSpec</name>
+							<placement>a</placement>
+							<head>Implementation Requirements:</head>
+						</tag>
+						<tag>
+							<name>implNote</name>
+							<placement>a</placement>
+							<head>Implementation Note:</head>
+						</tag>
+					</tags>
+					<!-- Strict doclint (except "missing" - undocumented members are tolerated). Doclint
+					     violations are errors, so javadoc problems fail the build instead of accumulating. -->
+					<doclint>all,-missing</doclint>
 				</configuration>
 				<executions>
 					<execution>

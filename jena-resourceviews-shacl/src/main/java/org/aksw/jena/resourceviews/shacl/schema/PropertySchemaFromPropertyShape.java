@@ -168,8 +168,9 @@ public interface PropertySchemaFromPropertyShape
      * Copy triples that match the predicate specification from the source graph into
      * the target graph.
      *
-     * @param target
      * @param source
+     * @param targetGraph
+     * @param sourceGraph
      */
     default long copyMatchingTriples(Node source, Graph targetGraph, Graph sourceGraph) {
         long result = streamMatchingTriples(source, sourceGraph)

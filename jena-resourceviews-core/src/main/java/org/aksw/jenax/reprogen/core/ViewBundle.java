@@ -27,8 +27,6 @@ public class ViewBundle {
     /**
      * The function that yields the appropriate java type
      * (predicate, isFwd) -> (subject -> javaObject)
-     *
-     * @return
      */
     protected Object javaView;
 

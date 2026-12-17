@@ -25,8 +25,9 @@ public interface NodeSchema {
      * Copy triples that match the predicate specification from the source graph into
      * the target graph.
      *
-     * @param target
      * @param source
+     * @param targetGraph
+     * @param sourceGraph
      */
     // XXX Perhaps move to util function?
     default long copyMatchingTriples(Node source, Graph targetGraph, Graph sourceGraph) {

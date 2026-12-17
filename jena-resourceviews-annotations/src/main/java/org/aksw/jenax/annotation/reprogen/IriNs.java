@@ -7,12 +7,11 @@ import java.lang.annotation.RetentionPolicy;
 /**
  * Specify a namespace to which the property name is appended in order to yield the final URL
  *
- * <pre>
+ * <pre>{@code
  * interface Person extends Resource {
  *   @IriNs("http://www.example.org/")
  *   String getName(); // RDF predicate will be <http://www.example.org/name>
- * }
- * </pre>
+ * }}</pre>
  *
  * @author Claus Stadler, Oct 9, 2018
  *

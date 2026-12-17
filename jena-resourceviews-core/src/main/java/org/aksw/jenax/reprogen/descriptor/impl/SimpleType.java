@@ -4,7 +4,7 @@ package org.aksw.jenax.reprogen.descriptor.impl;
 /**
  * A simplified typ class for capturing scalar types and collection types with a lower bounded type.
  * - TypeScalar.from(Integer.class), TypeScalar.from(RdfPerson.class)
- * - new TypeCollection(List.class, TypeScalar.from(RdfPerson.class) -> List<? extends RdfPerson>
+ * - new TypeCollection(List.class, TypeScalar.from(RdfPerson.class) -> {@code List<? extends RdfPerson>}
  *
  *
  * @author raven
@@ -20,7 +20,7 @@ public interface SimpleType {
     /**
      * Attempt to yield the stricter type of this and the other.
      * For example, if B extends A, Type[A].stricterType(Type[B]) yields B.
-     * Type[Collection<B>].stricterType(Set<A>)] yields Set<B>
+     * {@code Type[Collection<B>].stricterType(Set<A>)]} yields {@code Set<B>}
      *
      * If there is no common type, null is returned
      *

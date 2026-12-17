@@ -13,13 +13,12 @@ import java.lang.annotation.Target;
  *
  * Example usage:
  *
- * <code>
+ * <pre>{@code
  * class Company {
  *     @Iri("dbp:foundingYear")
  *     @Datatype("xsd:gYear")
  *     private int foundingYear;
- * }
- * </code>
+ * }}</pre>
  *
  *
  * @author raven

@@ -1,7 +1,7 @@
 package org.aksw.jenax.reprogen.descriptor.impl;
 
 /**
- * A (bounded) collection type - i.e.g List<? extends ItemClass>
+ * A (bounded) collection type - i.e.g {@code List<? extends ItemClass>}
  * TODO Add a flag to mark bounded or make another collection type for unbounded?
  *
  *

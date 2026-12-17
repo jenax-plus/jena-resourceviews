@@ -23,7 +23,7 @@ public interface MethodDescriptor {
 
     /**
      * For signatures where the item type is dynamic based on a given class:
-     * <T extends RDFNode> Collection<T> get(Class<T> clazz)
+     * {@code <T extends RDFNode> Collection<T> get(Class<T> clazz)}
      * Only applies if isCollectionValued is true
      *
      * @return

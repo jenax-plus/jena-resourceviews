@@ -7,6 +7,7 @@ import java.lang.annotation.Target;
 
 /**
  *
+ * <pre>{@code
  * class Department {
  *     @Iri("ex:employees")
  *     @RdfSeq("-seq")
@@ -16,13 +17,14 @@ import java.lang.annotation.Target;
  * class Employee {
  *     @MappedBy("employees")
  *     private Department department;
- * }
+ * }}</pre>
  *
  * :department123 ex:employees :department123-seq123 .
  * :seq123 rdf:_1 emp456
  *
  * Example:
  *
+ * <pre>{@code
  * class Department {
  *     @MappedBy("department")
  *     private Set<Employee> employees;
@@ -32,7 +34,7 @@ import java.lang.annotation.Target;
  *     @Iri("ex:employee")
  *     @Inverse
  *     private Department department;
- * }
+ * }}</pre>
  *
  *
  * @author raven
