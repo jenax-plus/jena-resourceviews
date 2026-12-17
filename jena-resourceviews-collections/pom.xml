@@ -8,7 +8,7 @@
 	<name>Jena Resource Views - Collections</name>
 	<packaging>jar</packaging>
 
-	<description>RDF-backed collection and map views (List/Set/Map over an RDF model), including the type decider used by the resource view proxy mechanism. Extracted from jenax-arq-collections; classes renamed to org.aksw.jena.resourceviews.collections.*.</description>
+	<description>RDF-backed collection and map views (List/Set/Map over an RDF model), including the type decider used by the resource view proxy mechanism. Extracted from jenax-arq-collections; classes renamed to org.aksw.jena.resourceviews.collections.*. Also vendors the trimmed org.aksw.commons.* helper classes this module needs, taken from aksw-commons 0.9.13 sources.</description>
 
 	<parent>
 		<groupId>org.aksw.jena.resourceviews</groupId>
@@ -35,20 +35,13 @@
 			<artifactId>jena-arq</artifactId>
 		</dependency>
 
-		<!-- aksw-commons (collections, serializable lambdas, utils) -->
+		<!-- The org.aksw.commons.* classes formerly provided by aksw-commons-{collections,
+		     lambdas-serializable,utils} are vendored into this module's sources (see
+		     src/main/java/org/aksw/commons); commons-lang3 replaces what the aksw jars used
+		     to bring in transitively. -->
 		<dependency>
-			<groupId>org.aksw.commons</groupId>
-			<artifactId>aksw-commons-collections</artifactId>
-		</dependency>
-
-		<dependency>
-			<groupId>org.aksw.commons</groupId>
-			<artifactId>aksw-commons-lambdas-serializable</artifactId>
-		</dependency>
-
-		<dependency>
-			<groupId>org.aksw.commons</groupId>
-			<artifactId>aksw-commons-utils</artifactId>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-lang3</artifactId>
 		</dependency>
 
 		<!-- Third party -->
@@ -70,7 +63,8 @@
 		</dependency>
 
 		<!-- SLF4J provider for tests: without it the slf4j-api on the classpath falls back to a NOP
-		     logger ("No SLF4J providers were found"). Version managed via aksw-commons-bom (log4j-bom). -->
+		     logger ("No SLF4J providers were found"). Version comes from the log4j-bom import
+		     in the parent pom's dependencyManagement. -->
 		<dependency>
 			<groupId>org.apache.logging.log4j</groupId>
 			<artifactId>log4j-slf4j2-impl</artifactId>

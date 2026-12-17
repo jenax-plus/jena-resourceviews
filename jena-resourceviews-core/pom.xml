@@ -16,12 +16,16 @@
 
 	<dependencies>
 
+		<!-- org.apache.commons.lang3 is used directly by MapperProxyUtils; it formerly arrived
+		     transitively through aksw-commons (whose classes are now vendored into the
+		     collections module). -->
 		<dependency>
-			<groupId>org.aksw.commons</groupId>
-			<artifactId>aksw-commons-beans</artifactId>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-lang3</artifactId>
 		</dependency>
 
-		<!-- RDF-backed collection & map views + type decider -->
+		<!-- RDF-backed collection & map views + type decider; also provides the vendored
+		     org.aksw.commons.* classes (DataType, MethodHandleLookup, ...) -->
 		<dependency>
 			<groupId>org.aksw.jena.resourceviews</groupId>
 			<artifactId>jena-resourceviews-collections</artifactId>
@@ -47,7 +51,8 @@
 		</dependency>
 
 		<!-- SLF4J provider for tests: without it the slf4j-api on the classpath falls back to a NOP
-		     logger ("No SLF4J providers were found"). Version managed via aksw-commons-bom (log4j-bom). -->
+		     logger ("No SLF4J providers were found"). Version comes from the log4j-bom import
+		     in the parent pom's dependencyManagement. -->
 		<dependency>
 			<groupId>org.apache.logging.log4j</groupId>
 			<artifactId>log4j-slf4j2-impl</artifactId>

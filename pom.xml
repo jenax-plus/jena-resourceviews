@@ -51,7 +51,9 @@
 			on six published jenax artifacts and blocks the project's jenax independence. Its root-
 			pom version management was pruned along with this exclusion (spring-framework-bom
 			import, javax.persistence pin), and its own pom declares no inline versions — so
-			reactivation requires addressing its dependencies first, or retiring it.
+			reactivation requires addressing its dependencies first, or retiring it. Its versionless
+			aksw-commons deps (beans, subgraph-isomorphism-index-jena) additionally lost their
+			version management when the aksw-commons-bom import was removed with the vendoring.
 		<module>jena-resourceviews-jpa</module>
 		-->
 		<module>jena-resourceviews-benchmarks</module>
@@ -64,13 +66,17 @@
 		     bump to a released version once available. -->
 		<jena.version>6.4.0</jena.version>
 
-		<aksw-commons.version>0.9.13</aksw-commons.version>
 		<junit.version>6.1.3</junit.version>
 		<jmh.version>1.37</jmh.version>
-		<!-- slf4j kept: shared declares slf4j-api directly (log4j alignment comes via aksw-commons-bom) -->
+		<!-- slf4j kept: shared declares slf4j-api directly; log4j alignment comes from the
+		     log4j-bom import in dependencyManagement below -->
 		<slf4j.version>2.1.0-alpha1</slf4j.version>
+		<log4j.version>2.25.4</log4j.version>
 		<!-- Pinned to match the versions this code was built and tested against in jenax -->
 		<guava.version>33.8.0-jre</guava.version>
+		<!-- Was only reachable transitively through aksw-commons before those classes were
+		     vendored into jena-resourceviews-collections; pinned at the previously resolved version -->
+		<commons-lang3.version>3.20.0</commons-lang3.version>
 
 		<maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
 		<maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
@@ -93,20 +99,9 @@
 	</properties>
 
 	<repositories>
-		<!-- AKSW snapshot repository (Archiva): target of plain `mvn deploy` for -SNAPSHOT versions.
-		     Also lets CI and other machines resolve our published snapshots. -->
-		<repository>
-			<id>maven.aksw.snapshots</id>
-			<name>AKSW Snapshot Repository</name>
-			<url>https://maven.aksw.org/archiva/repository/snapshots</url>
-			<releases>
-				<enabled>false</enabled>
-			</releases>
-			<snapshots>
-				<enabled>true</enabled>
-			</snapshots>
-		</repository>
-		<!-- Repo for latest jena snapshots -->
+		<!-- Repo for latest jena snapshots. The maven.aksw.org snapshot repository entry was
+		     removed together with the aksw-commons dependencies; -SNAPSHOT artifacts are still
+		     deployed there (see distributionManagement below). -->
 		<repository>
 			<id>apache-repo-snapshots</id>
 			<url>https://repository.apache.org/content/repositories/snapshots/</url>
@@ -165,13 +160,31 @@
 				<scope>import</scope>
 			</dependency>
 
-			<!-- aksw-commons (beans, subgraph-isomorphism-index-jena, ...) -->
+			<!-- Replaces what the removed aksw-commons-bom import used to manage. The aksw commons
+			     dependencies are gone (their needed classes are vendored into jena-resourceviews-
+			     collections); these pins match exactly what resolved before the removal:
+			     log4j-slf4j2-impl came from log4j-bom via aksw-commons-parent, commons-lang3 and
+			     commons-validator were managed there as well. Note: further-downstream transitives
+			     (caffeine, gson, commons-io, commons-collections4) now resolve at the versions
+			     jena-arq/jena-base itself declare instead of aksw's older downgrades; nothing here
+			     uses them directly and the full test suite is green on both sets - deliberately
+			     left unpinned to avoid keeping an artificial management layer alive. -->
 			<dependency>
-				<groupId>org.aksw.commons</groupId>
-				<artifactId>aksw-commons-bom</artifactId>
-				<version>${aksw-commons.version}</version>
+				<groupId>org.apache.logging.log4j</groupId>
+				<artifactId>log4j-bom</artifactId>
+				<version>${log4j.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.commons</groupId>
+				<artifactId>commons-lang3</artifactId>
+				<version>${commons-lang3.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>commons-validator</groupId>
+				<artifactId>commons-validator</artifactId>
+				<version>1.10.1</version>
 			</dependency>
 
 			<!-- JUnit -->
