@@ -6,13 +6,17 @@
 
   // The dependency dashboard tracks pending updates and is where major-update
   // PRs wait for approval (see the maven rule below).
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
 
   // GitHub's default branch here is `main` (stable face of the repo), but
   // development happens on `develop` — without this Renovate would open its
   // update PRs against main instead. Remove it if develop ever becomes the
   // repository's default branch.
-  "baseBranches": ["develop"],
+  "baseBranchPatterns": [
+    "develop"
+  ],
 
   "labels": ["dependencies"],
   "prConcurrentLimit": 5,
