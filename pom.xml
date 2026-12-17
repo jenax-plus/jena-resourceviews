@@ -77,6 +77,10 @@
 		<!-- Was only reachable transitively through aksw-commons before those classes were
 		     vendored into jena-resourceviews-collections; pinned at the previously resolved version -->
 		<commons-lang3.version>3.22.0</commons-lang3.version>
+		<commons-validator.version>1.10.1</commons-validator.version>
+
+		<!-- TopBraid SHACL (jena-resourceviews-shacl) -->
+		<shacl.version>1.5.0</shacl.version>
 
 		<maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
 		<maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
@@ -90,6 +94,10 @@
 		<central-publishing-maven-plugin.version>0.11.0</central-publishing-maven-plugin.version>
 		<!-- GPG key identity used for release signing; its passphrase server entry must exist in ~/.m2/settings.xml -->
 		<gpg.keyname>AKSW</gpg.keyname>
+
+		<!-- Pinned to match the versions this code was built and tested against in jenax -->
+		<byte-buddy.version>1.12.3</byte-buddy.version>
+		<cglib-nodep.version>3.3.0</cglib-nodep.version>
 
 		<!-- Project Settings -->
 		<maven.compiler.release>21</maven.compiler.release>
@@ -184,7 +192,7 @@
 			<dependency>
 				<groupId>commons-validator</groupId>
 				<artifactId>commons-validator</artifactId>
-				<version>1.10.1</version>
+				<version>${commons-validator.version}</version>
 			</dependency>
 
 			<!-- JUnit -->
@@ -214,7 +222,7 @@
 			<dependency>
 				<groupId>org.topbraid</groupId>
 				<artifactId>shacl</artifactId>
-				<version>1.5.0</version>
+				<version>${shacl.version}</version>
 			</dependency>
 
 			<dependency>
@@ -234,12 +242,12 @@
 			<dependency>
 				<groupId>net.bytebuddy</groupId>
 				<artifactId>byte-buddy</artifactId>
-				<version>1.12.3</version>
+				<version>${byte-buddy.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>cglib</groupId>
 				<artifactId>cglib-nodep</artifactId>
-				<version>3.3.0</version>
+				<version>${cglib-nodep.version}</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
