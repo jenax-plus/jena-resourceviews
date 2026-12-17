@@ -5,8 +5,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 
-import org.aksw.commons.beans.model.PropertyOps;
-import org.aksw.commons.collections.reversible.ReversibleMap;
+import org.aksw.jena.resourceviews.util.reflect.PropertyOps;
+import org.aksw.jena.resourceviews.util.collections.reversible.ReversibleMap;
 import org.aksw.jena_sparql_api.mapper.impl.engine.EntityGraphMap;
 import org.apache.jena.graph.Node;
 

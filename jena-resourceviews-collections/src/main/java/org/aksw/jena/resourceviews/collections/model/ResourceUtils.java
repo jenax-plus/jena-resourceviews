@@ -16,7 +16,7 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
-import org.aksw.commons.util.reflect.ClassUtils;
+import org.aksw.jena.resourceviews.util.reflect.ClassUtils;
 import org.aksw.jena.resourceviews.collections.proxy.TypeDecider;
 import org.apache.jena.datatypes.RDFDatatype;
 import org.apache.jena.datatypes.TypeMapper;

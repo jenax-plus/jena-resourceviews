@@ -5,10 +5,10 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiFunction;
 
-import org.aksw.commons.collections.ConvertingCollection;
-import org.aksw.commons.collections.SinglePrefetchIterator;
-import org.aksw.commons.collections.sets.SetFromCollection;
-import org.aksw.commons.util.convert.ConvertFunction;
+import org.aksw.jena.resourceviews.util.collections.ConvertingCollection;
+import org.aksw.jena.resourceviews.util.collections.SinglePrefetchIterator;
+import org.aksw.jena.resourceviews.util.collections.sets.SetFromCollection;
+import org.aksw.jena.resourceviews.util.convert.ConvertFunction;
 import org.aksw.jena.resourceviews.collections.model.ResourceUtils;
 import org.aksw.jena.resourceviews.collections.model.SetFromPropertyValues;
 import org.apache.jena.enhanced.EnhGraph;

@@ -21,9 +21,9 @@
 			<artifactId>jena-resourceviews-core</artifactId>
 		</dependency>
 
-		<!-- org.aksw.commons.beans.datatype.DataType (used by ShaclGenerator) no longer needs a
-		     direct dependency: it is vendored into jena-resourceviews-collections and arrives
-		     transitively via core. -->
+		<!-- DataType (org.aksw.jena.resourceviews.util.datatype, used by ShaclGenerator) no
+		     longer needs a direct dependency: it is vendored into jena-resourceviews-
+		     collections and arrives transitively via core. -->
 
 		<!-- Mapping annotations used by the schema view interfaces (direct imports) -->
 		<dependency>

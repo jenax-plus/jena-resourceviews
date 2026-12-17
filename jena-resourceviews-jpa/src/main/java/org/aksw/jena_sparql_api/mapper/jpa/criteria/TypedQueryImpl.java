@@ -26,11 +26,11 @@ import javax.persistence.criteria.Order;
 import javax.persistence.criteria.Root;
 import javax.persistence.criteria.Selection;
 
-import org.aksw.commons.collections.cache.StreamBackedList;
-import org.aksw.commons.collections.utils.StreamUtils;
+import org.aksw.jena.resourceviews.util.collections.cache.StreamBackedList;
+import org.aksw.jena.resourceviews.util.collections.utils.StreamUtils;
 import org.aksw.commons.rx.lookup.ListPaginator;
 import org.aksw.commons.rx.lookup.ListService;
-import org.aksw.commons.util.range.RangeUtils;
+import org.aksw.jena.resourceviews.util.range.RangeUtils;
 import org.aksw.jena_sparql_api.lookup.ListServiceConcept;
 import org.aksw.jena_sparql_api.mapper.impl.engine.RdfMapperEngineBatched;
 import org.aksw.jena_sparql_api.mapper.impl.type.PathResolver;

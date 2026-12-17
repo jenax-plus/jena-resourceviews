@@ -2,7 +2,7 @@ package org.aksw.jena.resourceviews.collections.map;
 
 import java.util.AbstractMap;
 
-import org.aksw.commons.util.convert.ConvertFunction;
+import org.aksw.jena.resourceviews.util.convert.ConvertFunction;
 import org.apache.jena.rdf.model.RDFNode;
 import org.apache.jena.rdf.model.Resource;
 

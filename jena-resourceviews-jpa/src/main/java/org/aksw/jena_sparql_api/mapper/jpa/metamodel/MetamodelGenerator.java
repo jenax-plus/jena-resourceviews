@@ -12,8 +12,8 @@ import java.util.function.Function;
 import javax.persistence.metamodel.Attribute;
 import javax.persistence.metamodel.EntityType;
 
-import org.aksw.commons.beans.model.EntityOps;
-import org.aksw.commons.beans.model.PropertyOps;
+import org.aksw.jena.resourceviews.util.reflect.EntityOps;
+import org.aksw.jena.resourceviews.util.reflect.PropertyOps;
 
 public class MetamodelGenerator {
 	protected Function<Class<?>, EntityOps> entityOpsGenerator;

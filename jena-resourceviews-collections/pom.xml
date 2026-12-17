@@ -8,7 +8,7 @@
 	<name>Jena Resource Views - Collections</name>
 	<packaging>jar</packaging>
 
-	<description>RDF-backed collection and map views (List/Set/Map over an RDF model), including the type decider used by the resource view proxy mechanism. Extracted from jenax-arq-collections; classes renamed to org.aksw.jena.resourceviews.collections.*. Also vendors the trimmed org.aksw.commons.* helper classes this module needs, taken from aksw-commons 0.9.13 sources.</description>
+	<description>RDF-backed collection and map views (List/Set/Map over an RDF model), including the type decider used by the resource view proxy mechanism. Extracted from jenax-arq-collections; classes renamed to org.aksw.jena.resourceviews.collections.*. Also vendors the trimmed helper classes this module needs (org.aksw.jena.resourceviews.util.*, taken from aksw-commons 0.9.13 sources).</description>
 
 	<parent>
 		<groupId>org.aksw.jena.resourceviews</groupId>
@@ -35,10 +35,10 @@
 			<artifactId>jena-arq</artifactId>
 		</dependency>
 
-		<!-- The org.aksw.commons.* classes formerly provided by aksw-commons-{collections,
-		     lambdas-serializable,utils} are vendored into this module's sources (see
-		     src/main/java/org/aksw/commons); commons-lang3 replaces what the aksw jars used
-		     to bring in transitively. -->
+		<!-- The helper classes formerly provided by aksw-commons-{collections,beans,
+		     lambdas-serializable,utils} are vendored into this module's sources and were
+		     repackaged to org.aksw.jena.resourceviews.util.* (see the README.md next to them);
+		     commons-lang3 replaces what the aksw jars used to bring in transitively. -->
 		<dependency>
 			<groupId>org.apache.commons</groupId>
 			<artifactId>commons-lang3</artifactId>

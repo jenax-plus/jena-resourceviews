@@ -14,7 +14,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-import org.aksw.commons.collections.IterableUtils;
+import org.aksw.jena.resourceviews.util.collections.IterableUtils;
 import org.aksw.jena.resourceviews.util.DefaultPrefixes;
 import org.aksw.jena.resourceviews.collections.proxy.TypeDecider;
 import org.aksw.jena.resourceviews.collections.proxy.TypeDeciderImpl;

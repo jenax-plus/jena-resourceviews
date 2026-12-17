@@ -8,7 +8,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
-import org.aksw.commons.util.string.StringUtils;
+import org.aksw.jena.resourceviews.util.string.StringUtils;
 import org.aksw.jena.resourceviews.util.NodeTransformLib2;
 import org.aksw.jena.resourceviews.util.Vars;
 import org.aksw.jenax.reprogen.core.MapperProxyUtils;

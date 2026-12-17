@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.Objects;
 
-import org.aksw.commons.collections.ConvertingList;
+import org.aksw.jena.resourceviews.util.collections.ConvertingList;
 import org.apache.jena.graph.Node;
 import org.apache.jena.rdf.model.Property;
 import org.apache.jena.rdf.model.RDFList;

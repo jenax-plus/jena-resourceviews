@@ -9,8 +9,8 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-import org.aksw.commons.collections.ConvertingList;
-import org.aksw.commons.collections.lists.ReverseListIterator;
+import org.aksw.jena.resourceviews.util.collections.ConvertingList;
+import org.aksw.jena.resourceviews.util.collections.lists.ReverseListIterator;
 import org.aksw.jena.resourceviews.collections.model.ListFromRDFList;
 import org.apache.jena.rdf.model.Model;
 import org.apache.jena.rdf.model.ModelFactory;

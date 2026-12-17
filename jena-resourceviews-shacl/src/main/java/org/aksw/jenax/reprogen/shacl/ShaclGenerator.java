@@ -3,7 +3,7 @@ package org.aksw.jenax.reprogen.shacl;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.aksw.commons.beans.datatype.DataType;
+import org.aksw.jena.resourceviews.util.datatype.DataType;
 import org.aksw.jena.resourceviews.shacl.schema.NodeSchemaFromNodeShape;
 import org.aksw.jena.resourceviews.shacl.schema.PropertySchemaFromPropertyShape;
 import org.aksw.jenax.reprogen.hashid.ClassDescriptor;

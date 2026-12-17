@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-import org.aksw.commons.beans.model.EntityOps;
+import org.aksw.jena.resourceviews.util.reflect.EntityOps;
 import org.aksw.jena_sparql_api.mapper.model.RdfMapper;
 import org.aksw.jena_sparql_api.mapper.proxy.MethodInterceptorRdf;
 import org.aksw.jena_sparql_api.shape.ResourceShapeBuilder;

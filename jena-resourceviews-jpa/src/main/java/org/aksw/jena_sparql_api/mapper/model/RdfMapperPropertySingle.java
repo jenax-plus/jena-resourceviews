@@ -6,7 +6,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.BiFunction;
 
-import org.aksw.commons.beans.model.PropertyOps;
+import org.aksw.jena.resourceviews.util.reflect.PropertyOps;
 import org.aksw.jena_sparql_api.mapper.impl.type.EntityFragment;
 import org.aksw.jena_sparql_api.mapper.impl.type.PathFragment;
 import org.aksw.jena_sparql_api.mapper.impl.type.PlaceholderInfo;

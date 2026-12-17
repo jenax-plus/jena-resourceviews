@@ -14,11 +14,11 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import org.aksw.commons.beans.model.EntityOps;
-import org.aksw.commons.beans.model.PropertyOps;
-import org.aksw.commons.collections.diff.Diff;
+import org.aksw.jena.resourceviews.util.reflect.EntityOps;
+import org.aksw.jena.resourceviews.util.reflect.PropertyOps;
+import org.aksw.jena.resourceviews.util.collections.diff.Diff;
 import org.aksw.commons.rx.lookup.LookupService;
-import org.aksw.commons.util.reflect.ClassUtils;
+import org.aksw.jena.resourceviews.util.reflect.ClassUtils;
 import org.aksw.jena_sparql_api.core.utils.ServiceUtils;
 import org.aksw.jena_sparql_api.core.utils.UpdateDiffUtils;
 import org.aksw.jena_sparql_api.core.utils.UpdateExecutionUtils;

@@ -9,8 +9,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.aksw.commons.collections.ConvertingCollection;
-import org.aksw.commons.collections.sets.SetFromCollection;
+import org.aksw.jena.resourceviews.util.collections.ConvertingCollection;
+import org.aksw.jena.resourceviews.util.collections.sets.SetFromCollection;
 import org.aksw.jena.resourceviews.collections.model.ConverterFromRDFNodeMapper;
 import org.aksw.jena.resourceviews.collections.model.RDFNodeMapper;
 import org.aksw.jena.resourceviews.collections.model.RDFNodeMappers;

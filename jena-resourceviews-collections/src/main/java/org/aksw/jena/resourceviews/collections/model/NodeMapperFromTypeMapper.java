@@ -8,8 +8,8 @@ import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-import org.aksw.commons.util.obj.ObjectUtils;
-import org.aksw.commons.util.reflect.ClassUtils;
+import org.aksw.jena.resourceviews.util.obj.ObjectUtils;
+import org.aksw.jena.resourceviews.util.reflect.ClassUtils;
 import org.apache.jena.datatypes.RDFDatatype;
 import org.apache.jena.datatypes.TypeMapper;
 import org.apache.jena.graph.Node;

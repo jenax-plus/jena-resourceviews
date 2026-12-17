@@ -4,8 +4,8 @@ import java.io.Serializable;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-import org.aksw.commons.lambda.serializable.SerializableFunction;
-import org.aksw.commons.lambda.serializable.SerializablePredicate;
+import org.aksw.jena.resourceviews.util.function.SerializableFunction;
+import org.aksw.jena.resourceviews.util.function.SerializablePredicate;
 import org.apache.jena.graph.Node;
 
 public class NodeMapperDelegating<T>

@@ -5,9 +5,9 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 
-import org.aksw.commons.collections.ConvertingCollection;
-import org.aksw.commons.collections.maps.EntryConverterByKey;
-import org.aksw.commons.collections.sets.SetFromCollection;
+import org.aksw.jena.resourceviews.util.collections.ConvertingCollection;
+import org.aksw.jena.resourceviews.util.collections.maps.EntryConverterByKey;
+import org.aksw.jena.resourceviews.util.collections.sets.SetFromCollection;
 
 import com.google.common.base.Converter;
 

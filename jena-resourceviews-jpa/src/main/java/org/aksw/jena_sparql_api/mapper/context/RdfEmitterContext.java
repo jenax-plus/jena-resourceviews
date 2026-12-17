@@ -1,6 +1,6 @@
 package org.aksw.jena_sparql_api.mapper.context;
 
-import org.aksw.commons.collections.frontier.Frontier;
+import org.aksw.jena.resourceviews.util.collections.frontier.Frontier;
 import org.apache.jena.graph.Node;
 
 public interface RdfEmitterContext {

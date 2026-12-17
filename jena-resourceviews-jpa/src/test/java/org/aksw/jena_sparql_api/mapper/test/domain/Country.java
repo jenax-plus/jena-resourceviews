@@ -1,6 +1,6 @@
 package org.aksw.jena_sparql_api.mapper.test.domain;
 
-import org.aksw.commons.collections.NaturalComparator;
+import org.aksw.jena.resourceviews.util.collections.NaturalComparator;
 import org.aksw.jenax.annotation.reprogen.DefaultIri;
 import org.aksw.jenax.annotation.reprogen.Iri;
 import org.aksw.jenax.annotation.reprogen.Ordering;

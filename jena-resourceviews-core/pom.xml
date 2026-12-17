@@ -25,7 +25,8 @@
 		</dependency>
 
 		<!-- RDF-backed collection & map views + type decider; also provides the vendored
-		     org.aksw.commons.* classes (DataType, MethodHandleLookup, ...) -->
+		     helper classes under org.aksw.jena.resourceviews.util.* (DataType,
+		     MethodHandleLookup, ...) -->
 		<dependency>
 			<groupId>org.aksw.jena.resourceviews</groupId>
 			<artifactId>jena-resourceviews-collections</artifactId>

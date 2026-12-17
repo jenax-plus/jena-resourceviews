@@ -1,6 +1,6 @@
 package org.aksw.jena_sparql_api.mapper.model;
 
-import org.aksw.commons.beans.model.PropertyOps;
+import org.aksw.jena.resourceviews.util.reflect.PropertyOps;
 import org.apache.jena.graph.Node;
 
 /**

@@ -6,7 +6,7 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 
-import org.aksw.commons.collections.sets.SetFromCollection;
+import org.aksw.jena.resourceviews.util.collections.sets.SetFromCollection;
 
 import com.google.common.base.Supplier;
 import com.google.common.collect.ForwardingMap;

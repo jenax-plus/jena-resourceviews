@@ -3,9 +3,9 @@ package org.aksw.jena_sparql_api.mapper.context;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
-import org.aksw.commons.collections.frontier.Frontier;
-import org.aksw.commons.collections.frontier.FrontierImpl;
-import org.aksw.commons.collections.frontier.FrontierStatus;
+import org.aksw.jena.resourceviews.util.collections.frontier.Frontier;
+import org.aksw.jena.resourceviews.util.collections.frontier.FrontierImpl;
+import org.aksw.jena.resourceviews.util.collections.frontier.FrontierStatus;
 import org.aksw.jena_sparql_api.mapper.model.RdfType;
 import org.aksw.jena_sparql_api.mapper.model.RdfTypeFactory;
 import org.apache.jena.graph.Node;
