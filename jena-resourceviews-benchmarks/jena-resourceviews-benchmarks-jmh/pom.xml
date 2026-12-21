@@ -13,7 +13,7 @@
 	<parent>
 		<groupId>org.aksw.jena.resourceviews</groupId>
 		<artifactId>jena-resourceviews-benchmarks</artifactId>
-		<version>0.9.0-SNAPSHOT</version>
+		<version>0.7.0-SNAPSHOT</version>
 	</parent>
 
 	<!-- Everything is test-scoped (jena-forks pattern): the benchmarks live in
