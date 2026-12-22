@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>org.aksw.jena.resourceviews</groupId>
+		<artifactId>jena-resourceviews-parent</artifactId>
+		<version>0.7.0-SNAPSHOT</version>
+	</parent>
+
+	<artifactId>jena-resourceviews-maven-plugin</artifactId>
+	<name>Jena Resource Views - Maven Plugin</name>
+	<packaging>maven-plugin</packaging>
+
+	<description>Maven plugin wrapping jena-resourceviews-codegen: scans the project's Java sources for
+	@ResourceView interfaces and generates plain Java implementations (no runtime bytecode generation) into
+	generated-sources, plus a META-INF/resourceviews.index consumed by jena-resourceviews-core's registration
+	hook. Bind the resourceviews:generate goal to generate-sources.</description>
+
+	<prerequisites>
+		<maven>${maven-plugin-api.version}</maven>
+	</prerequisites>
+
+	<dependencies>
+		<!-- The generator itself -->
+		<dependency>
+			<groupId>org.aksw.jena.resourceviews</groupId>
+			<artifactId>jena-resourceviews-codegen</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+
+		<!-- DefaultPrefixes: the exact prefix seed the runtime scan path uses, for expansion parity -->
+		<dependency>
+			<groupId>org.aksw.jena.resourceviews</groupId>
+			<artifactId>jena-resourceviews-shared</artifactId>
+		</dependency>
+
+		<!-- Maven plugin API -->
+		<dependency>
+			<groupId>org.apache.maven</groupId>
+			<artifactId>maven-plugin-api</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.maven</groupId>
+			<artifactId>maven-core</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.maven.plugin-tools</groupId>
+			<artifactId>maven-plugin-annotations</artifactId>
+		</dependency>
+
+		<!-- Unit Testing -->
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<!-- SLF4J provider for tests: without it the slf4j-api on the classpath falls back to a NOP
+		     logger ("No SLF4J providers were found"). Version comes from the log4j-bom import
+		     in the parent pom's dependencyManagement. Same setup as jena-resourceviews-core. -->
+		<dependency>
+			<groupId>org.apache.logging.log4j</groupId>
+			<artifactId>log4j-slf4j2-impl</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<!-- The runtime the generated code is registered into; proves the index + hook contract end to end -->
+		<dependency>
+			<groupId>org.aksw.jena.resourceviews</groupId>
+			<artifactId>jena-resourceviews-core</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-plugin-plugin</artifactId>
+				<version>${maven-plugin-plugin.version}</version>
+				<configuration>
+					<goalPrefix>resourceviews</goalPrefix>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+</project>

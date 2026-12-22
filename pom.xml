@@ -45,6 +45,9 @@
 		<module>jena-resourceviews-collections</module>
 		<module>jena-resourceviews-core</module>
 		<module>jena-resourceviews-shacl</module>
+		<!-- Build-time code generation for @ResourceView implementations (plain Java overrides, no runtime proxying) -->
+		<module>jena-resourceviews-codegen</module>
+		<module>jena-resourceviews-maven-plugin</module>
 		<!--
 			jena-resourceviews-jpa: DISABLED (deprecated legacy module, kept for the transition).
 			The code stays in the repo for reference/reactivation, but it is not built: it depends
@@ -81,6 +84,16 @@
 
 		<!-- TopBraid SHACL (jena-resourceviews-shacl) -->
 		<shacl.version>1.5.0</shacl.version>
+
+		<!-- Java source parsing (jena-resourceviews-codegen); Maven plugin API for jena-resourceviews-maven-plugin -->
+		<javaparser.version>3.29.0</javaparser.version>
+		<maven-plugin-api.version>3.10.3</maven-plugin-api.version>
+		<maven-plugin-annotations.version>3.16.0</maven-plugin-annotations.version>
+		<maven-plugin-plugin.version>3.16.0</maven-plugin-plugin.version>
+		<!-- Java source *emitting* for the code generator: Palantir's maintained fork of square/javapoet.
+		     NOTE the package rename: com.palantir.javapoet.* (not com.squareup.javapoet). Pre-1.0 versioning,
+		     breaking changes between releases are possible - keep this pin exact. -->
+		<palantir-javapoet.version>0.24.0</palantir-javapoet.version>
 
 		<maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
 		<maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
@@ -156,6 +169,42 @@
 				<groupId>org.aksw.jena.resourceviews</groupId>
 				<artifactId>jena-resourceviews-core</artifactId>
 				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.aksw.jena.resourceviews</groupId>
+				<artifactId>jena-resourceviews-codegen</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+
+			<!-- Java source parsing (input side) and emitting (output side) for the code generator -->
+			<dependency>
+				<groupId>com.github.javaparser</groupId>
+				<artifactId>javaparser-core</artifactId>
+				<version>${javaparser.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.palantir.javapoet</groupId>
+				<artifactId>javapoet</artifactId>
+				<version>${palantir-javapoet.version}</version>
+			</dependency>
+
+			<!-- Maven plugin development (jena-resourceviews-maven-plugin) -->
+			<dependency>
+				<groupId>org.apache.maven</groupId>
+				<artifactId>maven-plugin-api</artifactId>
+				<version>${maven-plugin-api.version}</version>
+				<scope>provided</scope>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.maven</groupId>
+				<artifactId>maven-core</artifactId>
+				<version>${maven-plugin-api.version}</version>
+				<scope>provided</scope>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.maven.plugin-tools</groupId>
+				<artifactId>maven-plugin-annotations</artifactId>
+				<version>${maven-plugin-annotations.version}</version>
 			</dependency>
 
 			<!-- Apache Jena. jena-bom is the true BOM: it manages every core artifact

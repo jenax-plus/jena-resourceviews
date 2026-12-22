@@ -17,6 +17,8 @@ over RDF resources and retain full access to the underlying model in both direct
 | `jena-resourceviews-collections` | RDF-backed collection & map views (List/Set/Map over a model) + the type decider. Extracted from jenax's `arq-collections`. | `org.aksw.jena.resourceviews.collections.*` |
 | `jena-resourceviews-core` | The dynamic proxy generator and Jena registration machinery (`JenaPluginUtils`) | `org.aksw.jenax.reprogen.*` |
 | `jena-resourceviews-shacl` | SHACL shape generation from annotated views (incl. the schema view interfaces, extracted from jenax's `datashapes`) | `org.aksw.jenax.reprogen.shacl`, `org.aksw.jena.resourceviews.shacl.schema` |
+| `jena-resourceviews-codegen` | Build-time code generator: analyzes `@ResourceView` sources and emits plain-Java `ResourceImpl` subclasses (no runtime bytecode generation). Also usable as a plain library. | `org.aksw.jena.resourceviews.codegen.*` |
+| `jena-resourceviews-maven-plugin` | Maven plugin (`resourceviews:generate`) wrapping the code generator: generated sources + `META-INF/resourceviews.index` for core's registration hook | `org.aksw.jena.resourceviews.maven` |
 | `jena-resourceviews-jpa` | **Disabled & deprecated.** The legacy Java-RDF mapper — code kept in the repo but out of the reactor (see Provenance). | `org.aksw.jena_sparql_api.mapper.*` (legacy) |
 | `jena-resourceviews-benchmarks` | JMH benchmark suite (aggregator for `jena-resourceviews-benchmarks-jmh`). Skipped in normal builds; opt in with `-Dbenchmark.skip=false`. See its README. | `org.aksw.jena.resourceviews.benchmark` (test-only) |
 | `jena-resourceviews-bom` | Bill of Materials for consumers: import to align versions of all published library artifacts. Published flattened — self-contained, no parent reference. | — |
@@ -105,6 +107,47 @@ RDFDataMgr.write(System.out, person.getModel(), RDFFormat.TURTLE_PRETTY);
 
 See `jena-resourceviews-core/README.md` for the full usage guide (collections, polymorphic
 collection views, step-by-step setup, Jena lifecycle plugins).
+
+## Build-time Code Generation
+
+Instead of creating view implementations through runtime bytecode generation (ByteBuddy proxies),
+the `jena-resourceviews-maven-plugin` can generate **plain Java implementation classes** at build
+time. The generated `<View>$$ResourceViewImpl` classes extend Jena's `ResourceImpl` and compose the
+RDF-backed collection primitives from `jena-resourceviews-collections` directly — no invocation
+handlers, no proxying at runtime:
+
+```xml
+<plugin>
+  <groupId>org.aksw.jena.resourceviews</groupId>
+  <artifactId>jena-resourceviews-maven-plugin</artifactId>
+  <version>0.7.0-SNAPSHOT</version>
+  <executions>
+    <execution>
+      <goals>
+        <goal>generate</goal> <!-- binds to generate-sources -->
+      </goals>
+      <configuration>
+        <!-- optional: restrict scanning to these packages (default: all compile source roots) -->
+        <sourcePackages>
+          <sourcePackage>com.example.model</sourcePackage>
+        </sourcePackages>
+      </configuration>
+    </execution>
+  </executions>
+</plugin>
+```
+
+Generated sources land in `target/generated-sources/resourceviews` (added as a compile source root),
+and a `META-INF/resourceviews.index` describes them to the runtime. Registration is automatic:
+`JenaPluginUtils.scan(...)` picks up all index entries on the classpath, or call
+`JenaPluginUtils.registerGeneratedResourceViews()` explicitly when you register classes manually —
+after that, `model.createResource(...).as(View.class)` yields the generated implementation.
+
+Code generation mirrors the proxy path's semantics accessor for accessor (same view composition, same
+converter selection, same clear+add write behavior) and is deliberately conservative: any view shape it
+cannot mirror faithfully — map or list accessors, dynamic collection getters, `@Inverse`,
+`@HashId`/`@StringId`, class-based views — is **skipped with a warning** and keeps working through the
+existing runtime proxy path. Both paths can coexist in one project.
 
 ## Provenance
 

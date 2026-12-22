@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>org.aksw.jena.resourceviews</groupId>
+		<artifactId>jena-resourceviews-parent</artifactId>
+		<version>0.7.0-SNAPSHOT</version>
+	</parent>
+
+	<artifactId>jena-resourceviews-codegen</artifactId>
+	<name>Jena Resource Views - Code Generation</name>
+	<packaging>jar</packaging>
+
+	<description>Build-time code generator for @ResourceView implementations. Scans Java sources, analyzes the
+	annotation-driven accessors of each resource view and emits plain Java classes extending Jena's ResourceImpl whose
+	method bodies use the RDF-backed collection wrappers from jena-resourceviews-collections directly - no runtime
+	bytecode generation (ByteBuddy), no invocation handlers. Consumed by jena-resourceviews-maven-plugin; also usable
+	as a plain library (e.g. for tests or other build tools).</description>
+
+	<dependencies>
+		<!-- Java source parsing (input side) -->
+		<dependency>
+			<groupId>com.github.javaparser</groupId>
+			<artifactId>javaparser-core</artifactId>
+		</dependency>
+
+		<!-- Java source emitting (output side): Palantir's fork of square/javapoet, package com.palantir.javapoet -->
+		<dependency>
+			<groupId>com.palantir.javapoet</groupId>
+			<artifactId>javapoet</artifactId>
+		</dependency>
+
+		<!-- Logging -->
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-api</artifactId>
+		</dependency>
+
+		<!-- Unit Testing -->
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<!-- The runtime the generated code is written against; test scope only - the generator itself emits plain
+		     Java source referencing these types by name and stays dependency-free at compile time. core brings in
+		     collections, shared and annotations transitively and provides the runtime proxy machinery used to check
+		     generated implementations for behavioral parity. -->
+		<dependency>
+			<groupId>org.aksw.jena.resourceviews</groupId>
+			<artifactId>jena-resourceviews-core</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<!-- SLF4J provider for tests -->
+		<dependency>
+			<groupId>org.apache.logging.log4j</groupId>
+			<artifactId>log4j-slf4j2-impl</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+</project>

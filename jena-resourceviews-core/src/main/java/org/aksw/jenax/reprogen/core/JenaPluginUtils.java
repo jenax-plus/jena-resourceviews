@@ -10,6 +10,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -204,6 +205,10 @@ public class JenaPluginUtils {
 
             registerResourceClass(true, clazz, p, () -> pm);
         }
+
+        // Build-time generated implementations (jena-resourceviews-codegen) are not found by package scanning -
+        // they arrive via META-INF/resourceviews.index entries on the classpath. No-op when none are present.
+        registerGeneratedResourceViews(p);
     }
 
     @SafeVarargs
@@ -278,6 +283,135 @@ public class JenaPluginUtils {
             throw new RuntimeException("Cannot register an abstract non-proxy class: " + clazz);
         }
         return result;
+    }
+
+    /**
+     * Classpath resource written at build time by jena-resourceviews-maven-plugin (backed by
+     * jena-resourceviews-codegen): one line per generated view implementation, holding the space-separated JVM
+     * binary names {@code <viewClass> <implClass> [additionalRegistrationTypes...]}. Keep in sync with the plugin's
+     * {@code GenerateResourceViewsMojo.INDEX_FILE_NAME} and codegen's {@code GenerationResult.indexLines()}.
+     */
+    public static final String GENERATED_INDEX_RESOURCE = "META-INF/resourceviews.index";
+
+    /** Guards against registering the same generated implementation twice (scan may run repeatedly). */
+    private static final Set<String> registeredGeneratedImpls = ConcurrentHashMap.newKeySet();
+
+    /**
+     * Registers all resource view implementations that were generated at build time and described by
+     * {@code META-INF/resourceviews.index} entries on the classpath - plain Java classes extending ResourceImpl,
+     * no ByteBuddy involvement. Each index entry binds its implementation under the view interface (plus any
+     * further registration types that are super types of it), mirroring registerResourceClass's rules; the type
+     * decider learns about the view class exactly as createProxyImplementation does.
+     *
+     * <p>Called automatically at the end of {@link #scan(String, Personality, PrefixMapping)} and safe to call
+     * repeatedly - every implementation is registered at most once per JVM. Entries whose classes cannot be loaded
+     * are skipped with a warning (such views can still be registered through scanning).</p>
+     */
+    public static void registerGeneratedResourceViews() {
+        registerGeneratedResourceViews(BuiltinPersonalities.model);
+    }
+
+    public static void registerGeneratedResourceViews(Personality<RDFNode> personality) {
+        ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+        if(classLoader == null) {
+            classLoader = JenaPluginUtils.class.getClassLoader();
+        }
+
+        java.util.Enumeration<java.net.URL> indexUrls;
+        try {
+            indexUrls = classLoader.getResources(GENERATED_INDEX_RESOURCE);
+        } catch(IOException e) {
+            logger.warn("Cannot enumerate " + GENERATED_INDEX_RESOURCE, e);
+            return;
+        }
+
+        while(indexUrls.hasMoreElements()) {
+            java.net.URL indexUrl = indexUrls.nextElement();
+            for(String line : readIndexLines(indexUrl)) {
+                registerGeneratedResourceViewLine(personality, classLoader, line);
+            }
+        }
+    }
+
+    private static List<String> readIndexLines(java.net.URL indexUrl) {
+        List<String> result = new ArrayList<>();
+        try(var reader = new java.io.BufferedReader(new java.io.InputStreamReader(indexUrl.openStream(), java.nio.charset.StandardCharsets.UTF_8))) {
+            String line;
+            while((line = reader.readLine()) != null) {
+                line = line.trim();
+                if(!line.isEmpty() && !line.startsWith("#")) {
+                    result.add(line);
+                }
+            }
+        } catch(IOException e) {
+            logger.warn("Cannot read " + indexUrl, e);
+        }
+        return result;
+    }
+
+    private static void registerGeneratedResourceViewLine(Personality<RDFNode> personality, ClassLoader classLoader, String line) {
+        String[] parts = line.split("\\s+");
+        if(parts.length < 2) {
+            logger.warn("Skipping malformed " + GENERATED_INDEX_RESOURCE + " entry: " + line);
+            return;
+        }
+        String viewName = parts[0];
+        String implName = parts[1];
+
+        if(!registeredGeneratedImpls.add(implName)) {
+            return; // already registered (repeated scan calls)
+        }
+
+        try {
+            Class<?> viewClass = Class.forName(viewName, false, classLoader);
+            Class<?> implClass = Class.forName(implName, false, classLoader);
+
+            if(!Resource.class.isAssignableFrom(viewClass)) {
+                logger.warn("Generated resource view entry skipped - " + viewName + " is not a Resource");
+                return;
+            }
+            if(!Resource.class.isAssignableFrom(implClass)) {
+                logger.warn("Generated implementation skipped - " + implName + " does not extend Resource");
+                return;
+            }
+
+            // Mirror createProxyImplementation: the type decider must know the view class for polymorphic dispatch.
+            ((TypeDeciderImpl)getTypeDecider()).registerClasses(viewClass);
+
+            Implementation direct = createDirectImplementation(implClass);
+            Class<?> finalViewClass = viewClass;
+            Implementation impl = new SimpleImplementation((n, g) -> {
+                // Mirror the proxy path's factory wrapper: materialize rdf:type triples so polymorphic resolution
+                // sees them exactly as it would for a proxied view.
+                Resource tmp = new ResourceImpl(n, g);
+                getTypeDecider().writeTypeTriples(tmp, finalViewClass);
+                return direct.wrap(n, g);
+            });
+
+            @SuppressWarnings("unchecked")
+            Class<? extends Resource> cls = (Class<? extends Resource>)viewClass;
+            personality.add(cls, impl);
+
+            // Additional registration types from the index (@ResourceView(value=...)): same super-type rule as
+            // registerResourceClass - anything that is not a super type of the view is rejected with a warning.
+            for(int i = 2; i < parts.length; ++i) {
+                Class<?> additionalType = Class.forName(parts[i], false, classLoader);
+                if(additionalType.isAssignableFrom(viewClass)) {
+                    @SuppressWarnings("unchecked")
+                    Class<? extends Resource> addCls = (Class<? extends Resource>)additionalType;
+                    personality.add(addCls, impl);
+                } else {
+                    logger.warn("Not a super type: Cannot register generated implementation for " + viewClass + " with specified type " + additionalType);
+                }
+            }
+
+            if(logger.isDebugEnabled()) {
+                logger.debug("Registered generated resource view implementation " + implName + " for " + viewName);
+            }
+        } catch(ClassNotFoundException | LinkageError e) {
+            registeredGeneratedImpls.remove(implName); // allow a later attempt once the class becomes available
+            logger.warn("Skipping generated resource view entry (class not loadable): " + line + " (" + e + ")");
+        }
     }
 
     public static Implementation createProxyImplementation(boolean lazy, Class<?> clazz, Supplier<PrefixMapping> pm) {
