@@ -74,10 +74,10 @@
 
 		<maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
 		<maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
-		<flatten-maven-plugin.version>1.10.1</flatten-maven-plugin.version>
+		<flatten-maven-plugin.version>1.10.2</flatten-maven-plugin.version>
 
 		<!-- Release infrastructure (mirrors jena-valuesservice / jenax conventions) -->
-		<maven-source-plugin.version>3.4.0</maven-source-plugin.version>
+		<maven-source-plugin.version>3.5.0</maven-source-plugin.version>
 		<maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
 		<gitflow-maven-plugin.version>1.21.0</gitflow-maven-plugin.version>
 		<maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
